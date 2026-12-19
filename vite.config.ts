@@ -3,7 +3,8 @@ import { defineConfig } from 'vitest/config'
 const coveredPaths = ['src/game/**', 'src/engine/collision/**', 'src/engine/camera/clampCamera.ts']
 const minimumCoverage = { statements: 90, branches: 90, functions: 90, lines: 90 }
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
+  base: process.env.VITE_BASE ?? (command === 'build' ? '/GAME/' : '/'),
   test: {
     include: ['tests/unit/**/*.test.{ts,tsx}'],
     setupFiles: ['./tests/setup.ts'],
@@ -18,4 +19,4 @@ export default defineConfig({
       },
     },
   },
-})
+}))
