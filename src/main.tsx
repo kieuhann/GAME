@@ -10,6 +10,7 @@ import './styles/gallery.css'
 import './styles/polish.css'
 import './styles/stage11.css'
 import './styles/stage12.css'
+import './styles/vibrant.css'
 
 const root = document.getElementById('root')
 if (!root) throw new Error('Missing app root')

@@ -1,6 +1,6 @@
-import { COPY } from '../../game/data/copy.vi'
+import { COPY, type CopyKey } from '../../game/data/copy.vi'
 import { Button } from '../common/Button'
-import { NotebookIcon } from '../common/NotebookIcon'
+import { NotebookIcon, type NotebookIconName } from '../common/NotebookIcon'
 import { TitleIllustration } from './TitleIllustration'
 
 interface Props {
@@ -8,6 +8,14 @@ interface Props {
   onPlay: () => void
   onNewGame: () => void
 }
+
+const JOURNEY_STEPS: readonly { key: CopyKey; icon: NotebookIconName; tone: string }[] = [
+  { key: 'intro.step.school', icon: 'book', tone: 'school' },
+  { key: 'intro.step.garden', icon: 'seed', tone: 'garden' },
+  { key: 'intro.step.factory', icon: 'gear', tone: 'factory' },
+  { key: 'intro.step.studio', icon: 'crayon', tone: 'studio' },
+  { key: 'intro.step.gallery', icon: 'star', tone: 'gallery' },
+]
 
 export function Title({ hasProfile, onPlay, onNewGame }: Props) {
   const [name, world] = COPY['title.name'].split(' ')
@@ -27,6 +35,17 @@ export function Title({ hasProfile, onPlay, onNewGame }: Props) {
             <Button variant="plain" onClick={onNewGame}>{COPY['title.newGame']}</Button>
           )}
         </div>
+        <section className="title-journey" aria-label={COPY['intro.journeyLabel']}>
+          <strong className="title-journey-head">{COPY['intro.journeyLabel']}</strong>
+          <ol className="title-journey-list">
+            {JOURNEY_STEPS.map(({ key, icon, tone }) => (
+              <li key={key} className="title-journey-pill" data-tone={tone}>
+                <NotebookIcon name={icon} />
+                <span>{COPY[key]}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
         <div className="title-stamps" aria-hidden="true">
           <NotebookIcon name="seed" />
           <NotebookIcon name="carrot" />

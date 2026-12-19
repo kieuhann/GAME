@@ -11,6 +11,8 @@ export interface CameraInput {
   release(): boolean
   /** True once after the browser itself released pointer lock (Escape/OS). */
   consumeNativeUnlock?: () => boolean
+  /** Step camera zoom in (-1) or out (+1), used by mobile zoom controls. */
+  zoom?: (step: number) => void
 }
 export interface CameraInputProps {
   cameraInputRef?: RefObject<CameraInput | null>
@@ -233,5 +235,5 @@ export function bindCameraInput(
     canvas.removeEventListener('pointercancel', endDrag)
     canvas.removeEventListener('lostpointercapture', endDrag)
   }
-  return { request, release, consumeNativeUnlock, dispose }
+  return { request, release, consumeNativeUnlock, zoom, dispose }
 }

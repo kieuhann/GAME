@@ -33,10 +33,22 @@ export function TutorialSequence({ onComplete, zoneClaimsEnter }: {
   }, [zoneClaimsEnter])
 
   return (
-    <GuideBubble line={TUTORIAL_LINES[step] ?? TUTORIAL_LINES[0]}>
-      <Button ref={next} variant="plain" onClick={() => last ? onComplete() : setStep(step + 1)}>
-        {COPY[last ? 'tutorial.done' : 'tutorial.next']}
-      </Button>
-    </GuideBubble>
+    <div className="tutorial-stack">
+      {step === 0 && (
+        <section className="hud-chip intro-overview-card" aria-label={COPY['intro.overviewTitle']}>
+          <strong className="intro-overview-title">{COPY['intro.overviewTitle']}</strong>
+          <p className="intro-overview-body">{COPY['intro.overviewBody']}</p>
+          <ul className="intro-overview-tips">
+            <li>{COPY['intro.tipDesktop']}</li>
+            <li>{COPY['intro.tipMobile']}</li>
+          </ul>
+        </section>
+      )}
+      <GuideBubble line={TUTORIAL_LINES[step] ?? TUTORIAL_LINES[0]}>
+        <Button ref={next} variant="plain" onClick={() => last ? onComplete() : setStep(step + 1)}>
+          {COPY[last ? 'tutorial.done' : 'tutorial.next']}
+        </Button>
+      </GuideBubble>
+    </div>
   )
 }

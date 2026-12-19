@@ -1,0 +1,8 @@
+src/assets/**/*.json text eol=lf
+src/assets/**/*.txt text eol=lf
+src/assets/**/*.md text eol=lf
+src/assets/**/*.woff2 binary
+tests/fixtures/**/*.json text eol=lf
+tests/fixtures/**/*.gltf text eol=lf
+tests/fixtures/**/*.md text eol=lf
+tests/fixtures/**/*.woff2 text eol=lf

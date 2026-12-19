@@ -14,15 +14,18 @@ import { isWorldEnter } from '../lib/worldEnter'
 import { Button } from '../ui/common/Button'
 import { RewardFlight } from '../ui/common/RewardFlight'
 import { NotebookIcon } from '../ui/common/NotebookIcon'
+import { BgmToggle } from '../ui/hud/BgmToggle'
 import { ControlsReminder } from '../ui/hud/ControlsReminder'
 import { FactoryProgress } from '../ui/hud/FactoryProgress'
 import { HudActions } from '../ui/hud/HudActions'
 import { InteractPrompt } from '../ui/hud/InteractPrompt'
 import { InventoryStrip } from '../ui/hud/InventoryStrip'
 import { MiniMap } from '../ui/hud/MiniMap'
+import { MobileControls } from '../ui/hud/MobileControls'
 import { ObjectiveBar } from '../ui/hud/ObjectiveBar'
 import { PlayerCard, StatsBar } from '../ui/hud/StatsBar'
 import { TutorialSequence } from '../ui/hud/TutorialSequence'
+import { ZoneGuideHint } from '../ui/hud/ZoneGuideHint'
 import { AvatarSetup } from '../ui/screens/AvatarSetup'
 import { DevPanel, isDevPanelAvailable } from '../ui/screens/DevPanel'
 import { Title } from '../ui/screens/Title'
@@ -175,6 +178,7 @@ function WorldScreen() {
         {activeScene === 'factory' ? COPY['hud.factory'] : COPY['hud.plaza']}
       </h1>
       <PlayerCard />
+      <BgmToggle />
       <div className="hud-pocket">
         <div className="hud-chip hud-rewards">
           <StatsBar />
@@ -184,8 +188,9 @@ function WorldScreen() {
       </div>
       <WorldMiniMap key={`map-${worldEpoch}`} visible={mapVisible && activeScene === 'village'} />
       <FactoryProgress />
+      <ZoneGuideHint tutorialOpen={tutorialOpen} />
       <div className="hud-lower">
-        <InteractPrompt />
+        <InteractPrompt onInteract={requestInteract} />
         <ObjectiveBar />
         {mode === 'practice' && !panelOpen && (
           <Button className="hud-practice-exit" variant="plain" onClick={exitPracticeToWorld}>
@@ -197,6 +202,10 @@ function WorldScreen() {
           heading.current?.focus()
         }} />
       </div>
+      <MobileControls
+        onInteract={requestInteract}
+        onZoom={(step) => cameraInput.current?.zoom?.(step)}
+      />
       {tutorialOpen && (
         <TutorialSequence key={worldEpoch} zoneClaimsEnter={zoneClaimsEnter} onComplete={() => {
           applyActiveEvent({ type: 'TUTORIAL_DONE' })

@@ -1,4 +1,14 @@
-export type SfxId = 'click' | 'correct' | 'wrong' | 'harvest' | 'stamp'
+export type SfxId =
+  | 'click'
+  | 'correct'
+  | 'wrong'
+  | 'harvest'
+  | 'stamp'
+  | 'ting'
+  | 'jump'
+  | 'beat'
+  | 'fanfare'
+  | 'pop'
 
 const tones = {
   click: { pitch: 540, seconds: 0.07 },
@@ -6,6 +16,11 @@ const tones = {
   wrong: { pitch: 350, seconds: 0.15 },
   harvest: { pitch: 660, seconds: 0.25 },
   stamp: { pitch: 440, seconds: 0.11 },
+  ting: { pitch: 1174.66, seconds: 0.28 },
+  jump: { pitch: 740, seconds: 0.16 },
+  beat: { pitch: 220, seconds: 0.09 },
+  fanfare: { pitch: 1046.5, seconds: 0.34 },
+  pop: { pitch: 620, seconds: 0.08 },
 } satisfies Record<SfxId, { pitch: number; seconds: number }>
 
 let context: AudioContext | undefined

@@ -9,6 +9,7 @@ import { useGame } from '../../game/store'
 import type { PlayerState, SaveState } from '../../game/types'
 import { isUnlocked } from '../../game/world'
 import { artPalette } from '../../theme'
+import { clearTouchMove, mergeInputFrames, readTouchInput } from '../../lib/touchInput'
 import { cameraState } from '../camera/cameraState'
 import type { Orbit } from '../camera/orbit'
 import { getAsset } from '../assets/registry'
@@ -186,6 +187,7 @@ export function Player({ reducedMotion, orbitRef, keysRef }: {
       window.removeEventListener('keydown', onKeyDown)
       window.removeEventListener('keyup', onKeyUp)
       keys.clear()
+      clearTouchMove()
     }
   }, [keysRef])
 
@@ -203,7 +205,7 @@ export function Player({ reducedMotion, orbitRef, keysRef }: {
         }
     const next = stepPlayer(
       start,
-      projectMovement(readInput(keysRef.current), orbitRef.current.yaw),
+      projectMovement(mergeInputFrames(readInput(keysRef.current), readTouchInput()), orbitRef.current.yaw),
       dt,
       worldModel,
     )

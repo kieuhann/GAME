@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import { COPY, type CopyKey } from '../../game/data/copy.vi'
 import { FACTORY_COLOURS, FACTORY_STEPS } from '../../game/data/factoryProcess'
 import { ZONES } from '../../game/data/zones'
@@ -20,7 +21,7 @@ const GARDEN_PROMPTS: Record<GardenAction, { key: CopyKey; icon: NotebookIconNam
  * bridges published by `ZoneTrigger` and clears the status text while a panel
  * is open. A garden action wins over a simultaneous zone prompt.
  */
-export function InteractPrompt() {
+export function InteractPrompt({ onInteract }: { onInteract?: () => void } = {}) {
   const nearbyZone = useSession((session) => session.nearbyZone)
   const nearbyGarden = useSession((session) => session.nearbyGarden)
   const nearbyFactory = useSession((session) => session.nearbyFactory)
@@ -47,14 +48,14 @@ export function InteractPrompt() {
   return (
     <div className="hud-interact" role="status" aria-live="polite" aria-atomic="true">
       {garden && (
-        <p className="hud-chip hud-interact-pill">
+        <p className="hud-chip hud-interact-pill hud-interact-tap" onClick={onInteract}>
           <kbd className="hud-keycap">{COPY['controls.key.interact']}</kbd>{' '}
           <NotebookIcon name={garden.icon} />
           <span>{COPY[garden.key]}</span>
         </p>
       )}
       {!garden && factory === 'door' && (
-        <p className="hud-chip hud-interact-pill">
+        <p className="hud-chip hud-interact-pill hud-interact-tap" onClick={onInteract}>
           <kbd className="hud-keycap">{COPY['controls.key.interact']}</kbd>{' '}
           <NotebookIcon name="arrow" />
           <span>{COPY['prompt.factory.exit']}</span>
@@ -68,14 +69,21 @@ export function InteractPrompt() {
             {FACTORY_COLOURS.map((colour, index) => (
               <span key={colour.id} className="hud-mix-pot">
                 {index > 0 && ' · '}
-                <kbd className="hud-keycap">{index + 1}</kbd> {COPY[colour.nameKey]}
+                <button
+                  type="button"
+                  className="hud-mix-pot-btn"
+                  style={{ '--pot-colour': colour.value } as CSSProperties}
+                  onClick={() => useSession.getState().setFactoryColour(colour.value)}
+                >
+                  <kbd className="hud-keycap">{index + 1}</kbd> {COPY[colour.nameKey]}
+                </button>
               </span>
             ))}
           </span>
         </p>
       )}
       {!garden && !choosingColour && factoryStep !== null && factoryStatus === 'current' && factoryActionable && factoryCanStart && !dryRunning && (
-        <p className="hud-chip hud-interact-pill">
+        <p className="hud-chip hud-interact-pill hud-interact-tap" onClick={onInteract}>
           <kbd className="hud-keycap">{COPY['controls.key.interact']}</kbd>{' '}
           <NotebookIcon name={FACTORY_STATION_ICONS[factoryStep.id]} />
           <span>
@@ -102,7 +110,10 @@ export function InteractPrompt() {
         </p>
       )}
       {!garden && factory === null && zone && (
-        <p className="hud-chip hud-interact-pill">
+        <p
+          className={`hud-chip hud-interact-pill${unlocked && zone.entry !== 'walk' ? ' hud-interact-tap' : ''}`}
+          onClick={unlocked && zone.entry !== 'walk' ? onInteract : undefined}
+        >
           {unlocked && zone.entry !== 'walk' && (
             <><kbd className="hud-keycap">{COPY['controls.key.interact']}</kbd>{' '}</>
           )}
