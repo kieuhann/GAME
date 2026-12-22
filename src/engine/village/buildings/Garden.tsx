@@ -135,6 +135,16 @@ export function Garden() {
                 scale={[(GARDEN_BED_TRIM_HALF_WIDTH - 0.15) * 2, 0.08, (GARDEN_BED_TRIM_HALF_DEPTH - 0.12) * 2]}
                 color={artPalette.soilLight}
               />
+              {/* Plowed natural soil ridges (luống đất có rãnh) inside each raised bed */}
+              {[-0.42, 0, 0.42].map((rz) => (
+                <Cylinder
+                  key={`ridge-${index}-${rz}`}
+                  position={[x, 0.585, z + rz]}
+                  rotation={[0, 0, Math.PI / 2]}
+                  scale={[0.11, (GARDEN_BED_TRIM_HALF_WIDTH - 0.25) * 2, 0.09]}
+                  color={artPalette.soil}
+                />
+              ))}
               <Box
                 position={[x, 0.55, z - GARDEN_BED_POST_OFFSET_Z]}
                 scale={[GARDEN_BED_TRIM_HALF_WIDTH * 2, 0.16, GARDEN_BED_POST_HALF * 1.8]}
@@ -175,7 +185,7 @@ export function Garden() {
                       <Cylinder
                         position={[x + offset, 0.76, z + (leafIndex % 2 === 0 ? 0.14 : -0.12)]}
                         scale={[0.025, 0.42, 0.025]}
-                        color={artPalette.leafDark}
+                        color={index === 2 ? '#9C314E' : artPalette.leafDark}
                       />
                       <Sphere
                         position={[x + offset - 0.1, 0.94, z + (leafIndex % 2 === 0 ? 0.16 : -0.1)]}
@@ -185,26 +195,45 @@ export function Garden() {
                     </group>
                   ))}
                   {index === 1 && (
-                    <Cone position={[x - 0.28, 0.64, z]} rotation={[Math.PI, 0, 0]} scale={[0.12, 0.22, 0.12]} color={artPalette.carrot} />
+                    <>
+                      {/* Carrot & turmeric peeking from companion soil bed */}
+                      <Cone position={[x - 0.28, 0.64, z]} rotation={[Math.PI, 0, 0]} scale={[0.12, 0.24, 0.12]} color={artPalette.carrot} />
+                      <Sphere position={[x + 0.26, 0.64, z + 0.08]} scale={[0.14, 0.09, 0.09]} color="#DDA633" />
+                    </>
+                  )}
+                  {index === 2 && (
+                    <>
+                      {/* Beetroots with burgundy crowns peeking from bed 2 */}
+                      <Sphere position={[x - 0.18, 0.64, z + 0.06]} scale={[0.13, 0.11, 0.13]} color="#9E3150" />
+                      <Sphere position={[x + 0.28, 0.64, z - 0.08]} scale={[0.12, 0.1, 0.12]} color="#9E3150" />
+                    </>
                   )}
                 </>
               )}
             </group>
           ))}
 
-          {/* trellis beam and vines; the posts are shared solid props */}
+          {/* trellis beam, lush vines and hanging gac fruits */}
           <Box
             position={[GARDEN_TRELLIS_LOCAL_X, 2.3, 0]}
             scale={[0.1, 0.1, 3.3]}
             color={artPalette.timberLight}
           />
           {[-1.2, -0.4, 0.4, 1.2].map((offset, index) => (
-            <Sphere
-              key={offset}
-              position={[GARDEN_TRELLIS_LOCAL_X - 0.07, 1.45 + (index % 2) * 0.55, offset]}
-              scale={[0.13, 0.32, 0.13]}
-              color={index % 2 === 0 ? artPalette.leaf : artPalette.leafLight}
-            />
+            <group key={offset}>
+              <Sphere
+                position={[GARDEN_TRELLIS_LOCAL_X - 0.07, 1.45 + (index % 2) * 0.55, offset]}
+                scale={[0.13, 0.32, 0.13]}
+                color={index % 2 === 0 ? artPalette.leaf : artPalette.leafLight}
+              />
+              {index % 2 === 1 && (
+                <Sphere
+                  position={[GARDEN_TRELLIS_LOCAL_X - 0.18, 1.72, offset]}
+                  scale={[0.14, 0.17, 0.14]}
+                  color="#CF4D32"
+                />
+              )}
+            </group>
           ))}
 
           {/* a sand route and stepping stones make the inside of the plot legible */}
@@ -236,6 +265,13 @@ export function Garden() {
               rotation={[0, 0, GARDEN_CAN_SPOUT_TILT]}
               scale={[GARDEN_CAN_SPOUT_RADIUS, GARDEN_CAN_SPOUT_LENGTH, GARDEN_CAN_SPOUT_RADIUS]}
               color={artPalette.water}
+            />
+            {/* Watering can shower rose head */}
+            <Cone
+              position={[GARDEN_CAN_SPOUT_CENTER_X + 0.16, GARDEN_CAN_SPOUT_CENTER_Y + 0.16, 0]}
+              rotation={[0, 0, GARDEN_CAN_SPOUT_TILT + Math.PI]}
+              scale={[0.09, 0.11, 0.09]}
+              color={artPalette.sun}
             />
             <Box
               position={[0, 0.52, GARDEN_CAN_HANDLE_Z]}

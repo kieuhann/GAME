@@ -16,6 +16,7 @@ export type VeggieId =
   | 'gac'
   | 'spinach'
   | 'sweetpotato'
+  | 'cacao'
 
 export interface VeggieInfo {
   id: VeggieId
@@ -35,8 +36,8 @@ export const VEGGIES: readonly VeggieInfo[] = [
     nameEnKey: 'veggie.carrot.en',
     colorNameKey: 'veggie.carrot.color',
     factKey: 'veggie.carrot.fact',
-    swatch: '#F58220',
-    accent: '#FFD089',
+    swatch: '#DC7A3D',
+    accent: '#F7D9BC',
     englishWord: 'carrot',
   },
   {
@@ -45,8 +46,8 @@ export const VEGGIES: readonly VeggieInfo[] = [
     nameEnKey: 'veggie.turmeric.en',
     colorNameKey: 'veggie.turmeric.color',
     factKey: 'veggie.turmeric.fact',
-    swatch: '#F6B81A',
-    accent: '#FFF0A8',
+    swatch: '#D9A434',
+    accent: '#F6E8BA',
     englishWord: 'turmeric',
   },
   {
@@ -55,8 +56,8 @@ export const VEGGIES: readonly VeggieInfo[] = [
     nameEnKey: 'veggie.beetroot.en',
     colorNameKey: 'veggie.beetroot.color',
     factKey: 'veggie.beetroot.fact',
-    swatch: '#D83B6C',
-    accent: '#FFC2D6',
+    swatch: '#A83856',
+    accent: '#F0C7D1',
     englishWord: 'beetroot',
   },
   {
@@ -65,8 +66,8 @@ export const VEGGIES: readonly VeggieInfo[] = [
     nameEnKey: 'veggie.gac.en',
     colorNameKey: 'veggie.gac.color',
     factKey: 'veggie.gac.fact',
-    swatch: '#E6462E',
-    accent: '#FFC0B0',
+    swatch: '#CE4B34',
+    accent: '#F4C9BC',
     englishWord: 'gac fruit',
   },
   {
@@ -75,8 +76,8 @@ export const VEGGIES: readonly VeggieInfo[] = [
     nameEnKey: 'veggie.spinach.en',
     colorNameKey: 'veggie.spinach.color',
     factKey: 'veggie.spinach.fact',
-    swatch: '#3CA352',
-    accent: '#B9F0C3',
+    swatch: '#4C8F52',
+    accent: '#CDE5CC',
     englishWord: 'spinach',
   },
   {
@@ -85,9 +86,19 @@ export const VEGGIES: readonly VeggieInfo[] = [
     nameEnKey: 'veggie.sweetpotato.en',
     colorNameKey: 'veggie.sweetpotato.color',
     factKey: 'veggie.sweetpotato.fact',
-    swatch: '#8B56C9',
-    accent: '#DFC7FF',
+    swatch: '#7B5A9E',
+    accent: '#DFD2EC',
     englishWord: 'purple yam',
+  },
+  {
+    id: 'cacao',
+    nameViKey: 'veggie.cacao.vi',
+    nameEnKey: 'veggie.cacao.en',
+    colorNameKey: 'veggie.cacao.color',
+    factKey: 'veggie.cacao.fact',
+    swatch: '#7B4E34',
+    accent: '#E6D1BF',
+    englishWord: 'cacao',
   },
 ] as const
 
@@ -307,4 +318,45 @@ export function idleHintKey(save: SaveState, nextFactoryStep: FactoryStepId | nu
   if (chapter === 'studio') return 'hint.idle.studio'
   if (chapter === 'gallery') return 'hint.idle.gallery'
   return 'hint.idle.complete'
+}
+
+// ── Play Together 4 Icon Classrooms ─────────────────────────────────────────
+export type HallwayClassId = 'paint' | 'puzzle' | 'rhythm' | 'english'
+
+export interface HallwayClassroom {
+  id: HallwayClassId
+  labelKey: CopyKey
+  accent: string
+  doorX: number
+}
+
+export const PLAY_TOGETHER_CLASSES: readonly HallwayClassroom[] = [
+  { id: 'paint', labelKey: 'school.class.paint', accent: '#D87A4A', doorX: 14 },
+  { id: 'puzzle', labelKey: 'school.class.puzzle', accent: '#6CA86B', doorX: 38 },
+  { id: 'rhythm', labelKey: 'school.class.rhythm', accent: '#C86478', doorX: 62 },
+  { id: 'english', labelKey: 'school.class.english', accent: '#5E9AC0', doorX: 86 },
+] as const
+
+// ── 4 Visual Left-to-Right Factory Stages ───────────────────────────────────
+export interface FactoryFourStage {
+  index: 0 | 1 | 2 | 3
+  id: 'crush' | 'cook' | 'pour' | 'cool'
+  labelKey: CopyKey
+  accent: string
+}
+
+export const FACTORY_FOUR_STAGES: readonly FactoryFourStage[] = [
+  { index: 0, id: 'crush', labelKey: 'factory.four.1', accent: '#D87A4A' },
+  { index: 1, id: 'cook', labelKey: 'factory.four.2', accent: '#D9A434' },
+  { index: 2, id: 'pour', labelKey: 'factory.four.3', accent: '#C85C6F' },
+  { index: 3, id: 'cool', labelKey: 'factory.four.4', accent: '#5E9AC0' },
+] as const
+
+/** Maps the 8 durable factory steps cleanly into the 4 left-to-right visual stages. */
+export function factoryFourStageIndex(stepsDoneCount: number): 0 | 1 | 2 | 3 | 4 {
+  if (stepsDoneCount < 5) return 0
+  if (stepsDoneCount === 5) return 1
+  if (stepsDoneCount === 6) return 2
+  if (stepsDoneCount === 7) return 3
+  return 4
 }

@@ -16,6 +16,7 @@ import { RewardFlight } from '../ui/common/RewardFlight'
 import { NotebookIcon } from '../ui/common/NotebookIcon'
 import { BgmToggle } from '../ui/hud/BgmToggle'
 import { ControlsReminder } from '../ui/hud/ControlsReminder'
+import { FactoryFourStages } from '../ui/hud/FactoryFourStages'
 import { FactoryProgress } from '../ui/hud/FactoryProgress'
 import { HudActions } from '../ui/hud/HudActions'
 import { InteractPrompt } from '../ui/hud/InteractPrompt'
@@ -23,6 +24,7 @@ import { InventoryStrip } from '../ui/hud/InventoryStrip'
 import { MiniMap } from '../ui/hud/MiniMap'
 import { MobileControls } from '../ui/hud/MobileControls'
 import { ObjectiveBar } from '../ui/hud/ObjectiveBar'
+import { RotatePhonePrompt } from '../ui/hud/RotatePhonePrompt'
 import { PlayerCard, StatsBar } from '../ui/hud/StatsBar'
 import { TutorialSequence } from '../ui/hud/TutorialSequence'
 import { ZoneGuideHint } from '../ui/hud/ZoneGuideHint'
@@ -187,6 +189,7 @@ function WorldScreen() {
         <HudActions mapVisible={mapVisible} onToggleMap={() => useSession.getState().toggleMap()} />
       </div>
       <WorldMiniMap key={`map-${worldEpoch}`} visible={mapVisible && activeScene === 'village'} />
+      <FactoryFourStages />
       <FactoryProgress />
       <ZoneGuideHint tutorialOpen={tutorialOpen} />
       <div className="hud-lower">
@@ -206,6 +209,7 @@ function WorldScreen() {
         onInteract={requestInteract}
         onZoom={(step) => cameraInput.current?.zoom?.(step)}
       />
+      <RotatePhonePrompt />
       {tutorialOpen && (
         <TutorialSequence key={worldEpoch} zoneClaimsEnter={zoneClaimsEnter} onComplete={() => {
           applyActiveEvent({ type: 'TUTORIAL_DONE' })

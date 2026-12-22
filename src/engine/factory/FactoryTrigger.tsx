@@ -190,7 +190,12 @@ export function FactoryTrigger() {
     // with no chosen pot consumes the edge but never advances the prefix.
     if (step !== nearby || !isFactoryStepInteractive(nearby)) return
     if (!canStartStation(nearby, { colour: session.factoryColour })) return
-    playSfx('click', useGame.getState().state.settings)
+    const stationSfx = nearby === 'mix' || nearby === 'grind' || nearby === 'pour'
+      ? 'stir'
+      : nearby === 'pack'
+        ? 'fanfare'
+        : 'click'
+    playSfx(stationSfx, useGame.getState().state.settings)
     applyActiveEvent({ type: 'FACTORY_STEP', step: nearby })
   })
 

@@ -3,6 +3,8 @@ import { COPY, type CopyKey } from '../../game/data/copy.vi'
 import { useSession } from '../../game/session'
 import { isWorldEnter } from '../../lib/worldEnter'
 import { Button } from '../common/Button'
+import { NotebookIcon, type NotebookIconName } from '../common/NotebookIcon'
+import { HandPointerIcon } from '../zones/school/VeggieArt'
 import { GuideBubble } from './GuideBubble'
 
 export const TUTORIAL_LINES = [
@@ -12,6 +14,13 @@ export const TUTORIAL_LINES = [
   'guide.objective',
 ] as const satisfies readonly CopyKey[]
 
+const STEP_ICONS: readonly NotebookIconName[] = ['crayon', 'compass', 'star', 'book']
+
+/**
+ * Visual spotlight onboarding: softly dims the world and highlights the next
+ * interactive button with a gentle glow and pointing hand icon instead of
+ * walls of text.
+ */
 export function TutorialSequence({ onComplete, zoneClaimsEnter }: {
   onComplete: () => void
   zoneClaimsEnter?: () => boolean
@@ -32,23 +41,29 @@ export function TutorialSequence({ onComplete, zoneClaimsEnter }: {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [zoneClaimsEnter])
 
+  const stepIcon = STEP_ICONS[step] ?? 'crayon'
+
   return (
-    <div className="tutorial-stack">
-      {step === 0 && (
-        <section className="hud-chip intro-overview-card" aria-label={COPY['intro.overviewTitle']}>
-          <strong className="intro-overview-title">{COPY['intro.overviewTitle']}</strong>
-          <p className="intro-overview-body">{COPY['intro.overviewBody']}</p>
-          <ul className="intro-overview-tips">
-            <li>{COPY['intro.tipDesktop']}</li>
-            <li>{COPY['intro.tipMobile']}</li>
-          </ul>
-        </section>
-      )}
-      <GuideBubble line={TUTORIAL_LINES[step] ?? TUTORIAL_LINES[0]}>
-        <Button ref={next} variant="plain" onClick={() => last ? onComplete() : setStep(step + 1)}>
-          {COPY[last ? 'tutorial.done' : 'tutorial.next']}
-        </Button>
-      </GuideBubble>
-    </div>
+    <>
+      <div className="tutorial-spotlight-dim" aria-hidden="true" />
+      <div className="tutorial-stack tutorial-visual-coach">
+        <GuideBubble line={TUTORIAL_LINES[step] ?? TUTORIAL_LINES[0]}>
+          <span className="tutorial-step-badge" aria-hidden="true">
+            <NotebookIcon name={stepIcon} />
+          </span>
+          <span className="tutorial-pulse-wrap">
+            <Button
+              ref={next}
+              variant="accent"
+              className="tutorial-pulse-btn"
+              onClick={() => last ? onComplete() : setStep(step + 1)}
+            >
+              {COPY[last ? 'tutorial.done' : 'tutorial.next']}
+            </Button>
+            <HandPointerIcon className="tutorial-hand-pointer" />
+          </span>
+        </GuideBubble>
+      </div>
+    </>
   )
 }

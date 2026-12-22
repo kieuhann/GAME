@@ -21,6 +21,7 @@ import { FACTORY_MODEL, modelForScene } from './collision/worldModels'
 import { FactoryRoom } from './factory/FactoryRoom'
 import { FactoryTrigger } from './factory/FactoryTrigger'
 import { Lights } from './Lights'
+import { GuideArrow } from './player/GuideArrow'
 import { Player } from './player/Player'
 import { registerRenderer } from './rendererInfo'
 import { Village } from './village/Village'
@@ -115,6 +116,7 @@ export function World({ frameloop, ...controls }: { frameloop: Session['frameloo
           avatar never remains visible for a frame at the closest rung. */}
       <CameraRig reducedMotion={reducedMotion} orbitRef={orbitRef} keysRef={keysRef} {...controls} />
       <Player reducedMotion={reducedMotion} orbitRef={orbitRef} keysRef={keysRef} />
+      <GuideArrow reducedMotion={reducedMotion} />
     </Canvas>
   )
 }

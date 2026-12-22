@@ -23,9 +23,9 @@ const BASS_NOTES: readonly (number | null)[] = [
   196.0, null, null, null, 261.63, null, null, null,
 ]
 
-const STEP_MS = 340
-/** Keep background music soft and gentle even at 100% slider volume. */
-const MAX_BGM_GAIN = 0.042
+const STEP_MS = 380
+/** Keep background music extra gentle and warm for children's ears. */
+const MAX_BGM_GAIN = 0.034
 const BGM_STORAGE_KEY = 'ecocrayon-bgm-enabled'
 
 let ctx: AudioContext | null = null

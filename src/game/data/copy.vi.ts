@@ -351,6 +351,34 @@ export const COPY = {
   'veggie.sweetpotato.en': 'Purple yam',
   'veggie.sweetpotato.color': 'Màu tím',
   'veggie.sweetpotato.fact': 'Khoai lang tím dẻo thơm mang lại màu tím mộng mơ cho hộp sáp!',
+  'veggie.cacao.vi': 'Quả cacao',
+  'veggie.cacao.en': 'Cacao',
+  'veggie.cacao.color': 'Màu nâu ấm',
+  'veggie.cacao.fact': 'Hạt và bơ cacao thơm dịu giúp sáp mịn mượt và tạo màu nâu ấm!',
+
+  // Factory 4 visual stages (left -> right)
+  'factory.four.label': 'Quy trình 4 bước làm bút sáp',
+  'factory.four.1': '1. Nghiền rau củ',
+  'factory.four.2': '2. Nấu sáp & màu',
+  'factory.four.3': '3. Đổ khuôn',
+  'factory.four.4': '4. Làm nguội',
+
+  // Play Together school hallway & 4 icon-first classrooms
+  'school.hallway.label': 'Hành lang trường học',
+  'school.hallway.walkLeft': 'Đi sang trái',
+  'school.hallway.walkRight': 'Đi sang phải',
+  'school.hallway.enter': 'Vào lớp',
+  'school.class.paint': 'Pha màu & Tô tranh',
+  'school.class.puzzle': 'Ghép hình & Lật thẻ',
+  'school.class.rhythm': 'Nhảy nhịp điệu màu',
+  'school.class.english': 'Học Tiếng Anh',
+  'school.paint.mix': 'Pha màu tự nhiên',
+  'school.paint.reset': 'Tô lại',
+  'school.english.play': 'Nghe và chọn hình đúng',
+
+  // Mobile landscape prompt
+  'mobile.rotateLabel': 'Xoay ngang điện thoại',
+  'mobile.rotateSkip': 'Tiếp tục',
 
   // Room 4: Giải Cứu Rau Củ (Interactive Storytelling)
   'rescue.title': 'Giải Cứu Rau Củ',

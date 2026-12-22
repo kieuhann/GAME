@@ -153,19 +153,32 @@ function Carrot() {
  * use refs and frame delta, never React state. It reads the active save
  * (practice clone or durable) and never writes.
  */
+const WATER_FX_SECONDS = 0.95
+const HARVEST_SPARKLES = [
+  { dx: -0.35, dz: 0.22, color: '#7AC864' },
+  { dx: 0.32, dz: 0.18, color: '#E8B84B' },
+  { dx: -0.22, dz: -0.28, color: '#DE7D3B' },
+  { dx: 0.28, dz: -0.24, color: '#7AC864' },
+  { dx: 0, dz: 0.36, color: '#F5E4A4' },
+] as const
+
 export function GardenPlot() {
   getAsset('generated.stage.garden')
   const save = useActiveSave()
-  const { planted } = save.inventory
+  const { planted, waterings } = save.inventory
   const stage = growthStage(save)
   const reducedMotion = useReducedMotion(useGame((store) => store.state.settings.reducedMotion))
   const growthRef = useRef<Group>(null)
   const swayRef = useRef<Group>(null)
   const carrotRef = useRef<Group>(null)
+  const waterFxRef = useRef<Group>(null)
+  const burstRef = useRef<Group>(null)
   const previousStage = useRef(stage)
   const previousPlanted = useRef(planted)
+  const previousWaterings = useRef(waterings)
   const popElapsed = useRef(POP_SECONDS)
   const harvestElapsed = useRef(HARVEST_SECONDS)
+  const waterElapsed = useRef(WATER_FX_SECONDS)
   const clock = useRef(0)
 
   // A preference change mid-pop or mid-arc snaps to the resting frame.
@@ -173,12 +186,20 @@ export function GardenPlot() {
     if (!reducedMotion) return
     popElapsed.current = POP_SECONDS
     harvestElapsed.current = HARVEST_SECONDS
+    waterElapsed.current = WATER_FX_SECONDS
     if (carrotRef.current) carrotRef.current.visible = false
+    if (waterFxRef.current) waterFxRef.current.visible = false
+    if (burstRef.current) burstRef.current.visible = false
   }, [reducedMotion])
 
   useFrame((_, delta) => {
     const dt = Math.min(delta, 0.1)
     clock.current += dt
+    if (waterings > previousWaterings.current && !reducedMotion) {
+      waterElapsed.current = 0
+    }
+    previousWaterings.current = waterings
+
     if (previousStage.current !== stage || previousPlanted.current !== planted) {
       // Only a ready bed emptied by the harvest plays the short arc.
       if (shouldPlayHarvest(previousPlanted.current, planted, previousStage.current, reducedMotion)) {
@@ -202,9 +223,23 @@ export function GardenPlot() {
       swayRef.current.rotation.z = sway.z
     }
 
+    // Gentle tilting watering can + falling water droplets on watering.
+    if (!reducedMotion && waterElapsed.current < WATER_FX_SECONDS) {
+      waterElapsed.current = Math.min(WATER_FX_SECONDS, waterElapsed.current + dt)
+      const t = waterElapsed.current / WATER_FX_SECONDS
+      if (waterFxRef.current) {
+        waterFxRef.current.visible = true
+        waterFxRef.current.position.set(0.55, 0.72 + Math.sin(t * Math.PI) * 0.14, 0)
+        waterFxRef.current.rotation.z = 0.25 + Math.sin(t * Math.PI) * 0.55
+      }
+    } else if (waterFxRef.current) {
+      waterFxRef.current.visible = false
+    }
+
     if (!reducedMotion && harvestElapsed.current < HARVEST_SECONDS) {
       harvestElapsed.current = Math.min(HARVEST_SECONDS, harvestElapsed.current + dt)
-      const pose = harvestPose(harvestElapsed.current / HARVEST_SECONDS)
+      const t = harvestElapsed.current / HARVEST_SECONDS
+      const pose = harvestPose(t)
       const carrot = carrotRef.current
       if (carrot) {
         carrot.visible = true
@@ -212,8 +247,14 @@ export function GardenPlot() {
         carrot.rotation.set(...pose.rotation)
         carrot.scale.setScalar(pose.scale)
       }
-    } else if (carrotRef.current) {
-      carrotRef.current.visible = false
+      if (burstRef.current) {
+        burstRef.current.visible = true
+        burstRef.current.position.y = 0.15 + t * 0.85
+        burstRef.current.scale.setScalar(0.6 + t * 1.1)
+      }
+    } else {
+      if (carrotRef.current) carrotRef.current.visible = false
+      if (burstRef.current) burstRef.current.visible = false
     }
   })
 
@@ -229,8 +270,34 @@ export function GardenPlot() {
           </group>
         )}
       </group>
+      {/* Animated watering can + natural droplet arc on watering */}
+      <group ref={waterFxRef} visible={false}>
+        <mesh>
+          <cylinderGeometry args={[0.14, 0.16, 0.28, 10]} />
+          <meshStandardMaterial color={artPalette.water} roughness={0.6} />
+        </mesh>
+        <mesh position={[-0.22, 0.04, 0]} rotation={[0, 0, 1.05]}>
+          <cylinderGeometry args={[0.028, 0.04, 0.3, 8]} />
+          <meshStandardMaterial color={artPalette.waterDeep} roughness={0.6} />
+        </mesh>
+        {[-0.36, -0.44, -0.52].map((dx, i) => (
+          <mesh key={dx} position={[dx, -0.14 - i * 0.14, (i - 1) * 0.08]}>
+            <sphereGeometry args={[0.04, 6, 5]} />
+            <meshStandardMaterial color="#8BD4F4" roughness={0.3} />
+          </mesh>
+        ))}
+      </group>
       <group ref={carrotRef} visible={false} position={[0, 0.4, 0]}>
         <Carrot />
+      </group>
+      {/* Natural leaf & sunlit sparkle burst on harvest */}
+      <group ref={burstRef} visible={false}>
+        {HARVEST_SPARKLES.map((p, idx) => (
+          <mesh key={idx} position={[p.dx, idx * 0.06, p.dz]}>
+            <octahedronGeometry args={[0.065, 0]} />
+            <meshStandardMaterial color={p.color} roughness={0.7} />
+          </mesh>
+        ))}
       </group>
     </group>
   )

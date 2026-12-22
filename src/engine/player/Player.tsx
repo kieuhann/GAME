@@ -9,6 +9,7 @@ import { useGame } from '../../game/store'
 import type { PlayerState, SaveState } from '../../game/types'
 import { isUnlocked } from '../../game/world'
 import { artPalette } from '../../theme'
+import { playSfx } from '../../lib/audio'
 import { clearTouchMove, mergeInputFrames, readTouchInput } from '../../lib/touchInput'
 import { cameraState } from '../camera/cameraState'
 import type { Orbit } from '../camera/orbit'
@@ -80,6 +81,7 @@ export function Player({ reducedMotion, orbitRef, keysRef }: {
   const swingRef = useRef({ phase: 0, amplitude: 0 })
   const turnLeanRef = useRef(0)
   const clockRef = useRef(0)
+  const stepSoundTimerRef = useRef(0)
   // A reward gain starts a one-shot timer; the frame loop owns its motion.
   const rewardsRef = useRef<RewardSnapshot>(rewardSnapshot(activeSave(useSession.getState(), useGame.getState().state)))
   const cheerRemainingRef = useRef(0)
@@ -226,6 +228,15 @@ export function Player({ reducedMotion, orbitRef, keysRef }: {
 
     // Eased distance-aware stride; reduced motion snaps back to rest.
     const speed = Math.hypot(next.velocity.x, next.velocity.z)
+    if (speed > 0.35) {
+      stepSoundTimerRef.current -= dt
+      if (stepSoundTimerRef.current <= 0) {
+        stepSoundTimerRef.current = speed > 3.6 ? 0.27 : 0.38
+        playSfx('footstep', useGame.getState().state.settings)
+      }
+    } else {
+      stepSoundTimerRef.current = 0.08
+    }
     const stride = advanceStride(swingRef.current, speed, dt, reducedMotion)
     swingRef.current = stride
     const pose = reducedMotion ? REST_WALK_POSE : walkPose(stride, false)

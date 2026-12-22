@@ -5,6 +5,7 @@ import { useGame } from '../../game/store'
 import { isPanelZone } from '../../game/data/zones'
 import { gardenActionFor, type GardenAction, type GardenPoint } from '../../game/garden'
 import { activeSave, isCompletedZone } from '../../game/practice'
+import { playSfx } from '../../lib/audio'
 import {
   isUnlocked,
   nearestTrigger,
@@ -150,7 +151,11 @@ export function ZoneTrigger() {
     session.setNearbyGarden(garden)
 
     if (garden !== null) {
-      if (interact) applyActiveEvent({ type: GARDEN_EVENTS[garden] })
+      if (interact) {
+        const sfx = garden === 'harvest' ? 'harvest' : garden === 'water' ? 'water' : 'pop'
+        playSfx(sfx, useGame.getState().state.settings)
+        applyActiveEvent({ type: GARDEN_EVENTS[garden] })
+      }
       return
     }
     if (nearby === null || !interact) return

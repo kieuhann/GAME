@@ -68,6 +68,29 @@ export function FactoryRoom() {
               />
             ))}
 
+            {/* 4 clear left-to-right visual workflow flow arrows on the factory floor */}
+            {[-4.0, -0.4, 2.7, 4.7].map((x, idx) => (
+              <group key={`flow-${x}`} position={[x, 0.028, -1.7]}>
+                <Box position={[-0.25, 0, 0]} scale={[0.55, 0.012, 0.14]} color={['#D87A4A', '#D9A434', '#C85C6F', '#5E9AC0'][idx]} />
+                <Cone position={[0.16, 0.01, 0]} rotation={[0, 0, -Math.PI / 2]} scale={[0.16, 0.32, 0.04]} color={['#D87A4A', '#D9A434', '#C85C6F', '#5E9AC0'][idx]} />
+              </group>
+            ))}
+
+            {/* 4 warm overhead wooden stage arches dividing the workshop left -> right */}
+            {[
+              { x: -3.2, w: 4.8, color: '#D87A4A' },
+              { x: 1.7, w: 1.7, color: '#D9A434' },
+              { x: 3.7, w: 1.7, color: '#C85C6F' },
+              { x: 5.5, w: 1.7, color: '#5E9AC0' },
+            ].map((stage, idx) => (
+              <Box
+                key={`stage-bar-${idx}`}
+                position={[stage.x, 3.02, -4.72]}
+                scale={[stage.w, 0.14, 0.12]}
+                color={stage.color}
+              />
+            ))}
+
             {/* layered walls */}
             {FACTORY_WALL_RENDER_BOXES.map(({ position, size }, index) => (
               <group key={index}>

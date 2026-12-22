@@ -9,6 +9,8 @@ import { useSession } from '../../../src/game/session'
 import { useGame } from '../../../src/game/store'
 import { isBgmEnabled, setBgmEnabled, stopBgmForTests } from '../../../src/lib/bgm'
 import { clearTouchMove, mergeInputFrames, readTouchInput, setTouchMove } from '../../../src/lib/touchInput'
+import { FactoryFourStages } from '../../../src/ui/hud/FactoryFourStages'
+import { RotatePhonePrompt } from '../../../src/ui/hud/RotatePhonePrompt'
 import { ZoneGuideHint } from '../../../src/ui/hud/ZoneGuideHint'
 
 let container: HTMLDivElement
@@ -55,32 +57,61 @@ it('persists background music preference cleanly without altering SaveState', ()
   expect(localStorage.getItem('ecocrayon-save')).toBeNull()
 })
 
-it('switches across all interactive classroom rooms in SchoolPanel', async () => {
+it('walks through the Play Together school hallway into all 4 icon-signed classrooms', async () => {
   useGame.setState({ state: { ...initialSave(), player: { name: 'An', preset: 0 }, quest: { chapter: 'school' } } })
   useSession.getState().openPanel('school')
   await act(async () => root.render(<PanelHost />))
 
-  const clickTab = (label: string) => {
-    const tab = Array.from(container.querySelectorAll<HTMLButtonElement>('[role="tab"]'))
-      .find((el) => el.textContent?.trim() === label)
-    if (!tab) throw new Error(`Missing tab ${label}`)
-    act(() => tab.click())
+  const clickDoor = (label: string) => {
+    const door = Array.from(container.querySelectorAll<HTMLButtonElement>('[role="tab"]'))
+      .find((el) => el.getAttribute('aria-label') === label)
+    if (!door) throw new Error(`Missing classroom door ${label}`)
+    act(() => door.click())
   }
 
-  clickTab(COPY['school.room.rescue'])
-  expect(container.textContent).toContain(COPY['rescue.scene1.title'])
+  expect(container.querySelector('.school-hallway')).not.toBeNull()
+  expect(container.querySelectorAll('.hallway-door')).toHaveLength(4)
 
-  clickTab(COPY['school.room.music'])
-  expect(container.textContent).toContain(COPY['music.start'])
+  // Paint & Color classroom
+  clickDoor(COPY['school.class.paint'])
+  expect(container.querySelector('.paint-coloring-svg')).not.toBeNull()
 
-  clickTab(COPY['school.room.race'])
-  expect(container.textContent).toContain(COPY['race.q1'])
-
-  clickTab(COPY['school.room.detective'])
-  expect(container.querySelectorAll('.detective-item-btn').length).toBeGreaterThanOrEqual(7)
-
-  clickTab(COPY['school.room.memory'])
+  // Puzzle & Memory classroom
+  clickDoor(COPY['school.class.puzzle'])
   expect(container.querySelectorAll('.memory-card')).toHaveLength(12)
+
+  // Color Rhythm Dance classroom
+  clickDoor(COPY['school.class.rhythm'])
+  expect(container.querySelectorAll('.rhythm-pad')).toHaveLength(5)
+
+  // English Audio classroom (only 1 English class)
+  clickDoor(COPY['school.class.english'])
+  expect(container.querySelector('.english-speaker-btn')).not.toBeNull()
+})
+
+it('renders the 4 visual left-to-right factory stages when inside the factory', async () => {
+  const base = initialSave()
+  useGame.setState({
+    state: {
+      ...base,
+      player: { name: 'An', preset: 0 },
+      world: { ...base.world, sceneId: 'factory' },
+      progress: { ...base.progress, factoryStepsDone: ['receive', 'wash', 'cut', 'dry', 'grind'] },
+      rewards: { ...base.rewards, awarded: ['item.carrot'] },
+    },
+  })
+  await act(async () => root.render(<FactoryFourStages />))
+  const stages = container.querySelectorAll('.factory-four-step')
+  expect(stages).toHaveLength(4)
+  expect(stages[0]?.classList.contains('is-done')).toBe(true)
+  expect(stages[1]?.classList.contains('is-current')).toBe(true)
+})
+
+it('renders the portrait rotate-phone icon prompt and lets the user dismiss it', async () => {
+  await act(async () => root.render(<RotatePhonePrompt />))
+  expect(container.querySelector('.rotate-phone-overlay')).not.toBeNull()
+  act(() => container.querySelector<HTMLButtonElement>('.rotate-phone-dismiss')?.click())
+  expect(container.querySelector('.rotate-phone-overlay')).toBeNull()
 })
 
 it('shows zone arrival hint and idle hint after inactivity', async () => {

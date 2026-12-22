@@ -6,6 +6,7 @@ import { useActiveSave, useSession } from '../../game/session'
 import { isUnlocked } from '../../game/world'
 import { Button } from '../common/Button'
 import { NotebookIcon } from '../common/NotebookIcon'
+import { HandPointerIcon } from '../zones/school/VeggieArt'
 
 const IDLE_HINT_MS = 16000
 const ZONE_BANNER_MS = 7500
@@ -99,6 +100,7 @@ export function ZoneGuideHint({ tutorialOpen }: { tutorialOpen: boolean }) {
     >
       <NotebookIcon name={activeHint.kind === 'idle' ? 'compass' : 'carrot'} />
       <p>{COPY[activeHint.key]}</p>
+      {activeHint.kind === 'idle' && <HandPointerIcon className="hint-hand-icon" />}
       <Button variant="plain" onClick={() => setActiveHint(null)}>
         {COPY['hint.dismiss']}
       </Button>

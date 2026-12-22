@@ -1,5 +1,4 @@
 import { getAsset } from './assets/registry'
-import { artPalette } from '../theme'
 
 /**
  * Scene-specific storybook lighting.
@@ -14,22 +13,22 @@ export function Lights({ scene }: { scene: 'village' | 'factory' }) {
   if (scene === 'factory') {
     return (
       <>
-        <hemisphereLight args={['#FFF9EA', '#E8C99C', 1.12]} />
-        <ambientLight intensity={0.2} color="#FFF4DF" />
-        <directionalLight position={[4, 9, 6]} intensity={0.62} color={artPalette.lampLight} />
-        <directionalLight position={[-5, 5, -4]} intensity={0.28} color={artPalette.fillLight} />
+        <hemisphereLight args={['#FFF7E4', '#E6C69C', 1.16]} />
+        <ambientLight intensity={0.22} color="#FFF2D6" />
+        <directionalLight position={[4, 9, 6]} intensity={0.65} color="#FFEBC2" />
+        <directionalLight position={[-5, 5, -4]} intensity={0.3} color="#E6EFE7" />
       </>
     )
   }
   return (
     <>
-      <hemisphereLight args={['#E8F5FF', '#E8CEA3', 0.98]} />
-      <ambientLight intensity={0.16} color="#FFF7E6" />
+      <hemisphereLight args={['#F2F8FC', '#E8CEA3', 1.04]} />
+      <ambientLight intensity={0.18} color="#FFF5DF" />
       <directionalLight
         castShadow
         position={[12, 30, 16]}
-        intensity={2.25}
-        color={artPalette.keyLight}
+        intensity={2.15}
+        color="#FFF0CC"
         shadow-mapSize={[1024, 1024]}
         shadow-camera-left={-32}
         shadow-camera-right={32}
@@ -40,7 +39,7 @@ export function Lights({ scene }: { scene: 'village' | 'factory' }) {
         shadow-bias={-0.00045}
         shadow-normalBias={0.035}
       />
-      <directionalLight position={[-13, 17, -17]} intensity={0.82} color={artPalette.fillLight} />
+      <directionalLight position={[-13, 17, -17]} intensity={0.86} color="#E1EEF4" />
     </>
   )
 }

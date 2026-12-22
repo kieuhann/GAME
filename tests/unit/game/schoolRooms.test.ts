@@ -3,8 +3,11 @@ import { COPY } from '../../../src/game/data/copy.vi'
 import {
   buildMemoryDeck,
   DETECTIVE_SCENES,
+  FACTORY_FOUR_STAGES,
+  factoryFourStageIndex,
   idleHintKey,
   isMemoryMatch,
+  PLAY_TOGETHER_CLASSES,
   RACE_QUESTIONS,
   SCHOOL_ROOMS,
   VEGGIE_MUSIC_PROMPTS,
@@ -92,4 +95,14 @@ it('selects chapter- and step-aware idle hints across the full journey', () => {
   expect(idleHintKey({ ...base, quest: { chapter: 'studio' } }, null)).toBe('hint.idle.studio')
   expect(idleHintKey({ ...base, quest: { chapter: 'gallery' } }, null)).toBe('hint.idle.gallery')
   expect(idleHintKey({ ...base, quest: { chapter: 'complete' } }, null)).toBe('hint.idle.complete')
+})
+
+it('maps 8 durable factory steps cleanly onto the 4 left-to-right visual stages and 4 Play Together classrooms', () => {
+  expect(FACTORY_FOUR_STAGES).toHaveLength(4)
+  for (const stage of FACTORY_FOUR_STAGES) expect(COPY[stage.labelKey]).toBeTruthy()
+  expect([0, 1, 2, 3, 4, 5, 6, 7, 8].map(factoryFourStageIndex)).toEqual([0, 0, 0, 0, 0, 1, 2, 3, 4])
+
+  expect(PLAY_TOGETHER_CLASSES).toHaveLength(4)
+  for (const room of PLAY_TOGETHER_CLASSES) expect(COPY[room.labelKey]).toBeTruthy()
+  expect(veggieById('cacao').englishWord).toBe('cacao')
 })
