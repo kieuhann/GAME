@@ -8,6 +8,7 @@ import { initialSave } from '../../../src/game/initial'
 import { useSession } from '../../../src/game/session'
 import { useGame } from '../../../src/game/store'
 import { isBgmEnabled, setBgmEnabled, stopBgmForTests } from '../../../src/lib/bgm'
+import { mapRotatedDelta, syncAutoLandscape } from '../../../src/lib/landscapeLock'
 import { clearTouchMove, mergeInputFrames, readTouchInput, setTouchMove } from '../../../src/lib/touchInput'
 import { FactoryFourStages } from '../../../src/ui/hud/FactoryFourStages'
 import { RotatePhonePrompt } from '../../../src/ui/hud/RotatePhonePrompt'
@@ -112,6 +113,12 @@ it('renders the portrait rotate-phone icon prompt and lets the user dismiss it',
   expect(container.querySelector('.rotate-phone-overlay')).not.toBeNull()
   act(() => container.querySelector<HTMLButtonElement>('.rotate-phone-dismiss')?.click())
   expect(container.querySelector('.rotate-phone-overlay')).toBeNull()
+})
+
+it('remaps pointer deltas cleanly when CSS auto-landscape rotation is active', () => {
+  expect(mapRotatedDelta(10, -20, false)).toEqual({ dx: 10, dy: -20 })
+  expect(mapRotatedDelta(10, -20, true)).toEqual({ dx: -20, dy: -10 })
+  expect(syncAutoLandscape()).toBe(false)
 })
 
 it('shows zone arrival hint and idle hint after inactivity', async () => {

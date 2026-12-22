@@ -1,6 +1,7 @@
 import { useEffect, type CSSProperties, type ReactNode } from 'react'
 import { useGame } from '../game/store'
 import { pauseBgm, startBgm, updateBgmSettings } from '../lib/bgm'
+import { syncAutoLandscape } from '../lib/landscapeLock'
 import { themeVariables } from '../theme'
 
 export function Providers({ children }: { children: ReactNode }) {
@@ -20,12 +21,20 @@ export function Providers({ children }: { children: ReactNode }) {
       if (document.visibilityState === 'hidden') pauseBgm()
       else unlock()
     }
+    const onResize = () => {
+      syncAutoLandscape()
+    }
+    syncAutoLandscape()
     window.addEventListener('pointerdown', unlock, { passive: true })
     window.addEventListener('keydown', unlock, { passive: true })
+    window.addEventListener('resize', onResize, { passive: true })
+    window.addEventListener('orientationchange', onResize, { passive: true })
     document.addEventListener('visibilitychange', onVisibility)
     return () => {
       window.removeEventListener('pointerdown', unlock)
       window.removeEventListener('keydown', unlock)
+      window.removeEventListener('resize', onResize)
+      window.removeEventListener('orientationchange', onResize)
       document.removeEventListener('visibilitychange', onVisibility)
     }
   }, [])

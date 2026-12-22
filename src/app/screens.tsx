@@ -9,6 +9,7 @@ import { activeSave } from '../game/practice'
 import { applyActiveEvent, useActiveScene, useSession } from '../game/session'
 import { useGame } from '../game/store'
 import { entryFor, isUnlocked } from '../game/world'
+import { requestLandscapeMode } from '../lib/landscapeLock'
 import { hasTransientUserActivation } from '../lib/userActivation'
 import { isWorldEnter } from '../lib/worldEnter'
 import { Button } from '../ui/common/Button'
@@ -24,7 +25,6 @@ import { InventoryStrip } from '../ui/hud/InventoryStrip'
 import { MiniMap } from '../ui/hud/MiniMap'
 import { MobileControls } from '../ui/hud/MobileControls'
 import { ObjectiveBar } from '../ui/hud/ObjectiveBar'
-import { RotatePhonePrompt } from '../ui/hud/RotatePhonePrompt'
 import { PlayerCard, StatsBar } from '../ui/hud/StatsBar'
 import { TutorialSequence } from '../ui/hud/TutorialSequence'
 import { ZoneGuideHint } from '../ui/hud/ZoneGuideHint'
@@ -209,7 +209,6 @@ function WorldScreen() {
         onInteract={requestInteract}
         onZoom={(step) => cameraInput.current?.zoom?.(step)}
       />
-      <RotatePhonePrompt />
       {tutorialOpen && (
         <TutorialSequence key={worldEpoch} zoneClaimsEnter={zoneClaimsEnter} onComplete={() => {
           applyActiveEvent({ type: 'TUTORIAL_DONE' })
@@ -231,7 +230,10 @@ export function Screens() {
   const hasProfile = useGame((store) => Boolean(store.state.player.name.trim()))
   const restartRequested = useSession((session) => session.restartRequested)
 
-  const armLookEntry = () => useSession.getState().armLookEntry()
+  const armLookEntry = () => {
+    requestLandscapeMode()
+    useSession.getState().armLookEntry()
+  }
 
   if (restartRequested) {
     return (

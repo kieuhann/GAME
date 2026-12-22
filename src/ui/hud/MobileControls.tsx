@@ -3,6 +3,7 @@ import { COPY } from '../../game/data/copy.vi'
 import { useActiveSave, useSession } from '../../game/session'
 import { isUnlocked } from '../../game/world'
 import { clearTouchMove, setTouchMove } from '../../lib/touchInput'
+import { mapRotatedDelta } from '../../lib/landscapeLock'
 import { NotebookIcon } from '../common/NotebookIcon'
 
 const MAX_RADIUS = 42
@@ -41,8 +42,7 @@ export function MobileControls({ onInteract, onZoom }: {
   if (panelOpen || frameloop !== 'always') return null
 
   function updateStick(clientX: number, clientY: number) {
-    const dx = clientX - originRef.current.x
-    const dy = clientY - originRef.current.y
+    const { dx, dy } = mapRotatedDelta(clientX - originRef.current.x, clientY - originRef.current.y)
     const dist = Math.hypot(dx, dy)
     const clamped = Math.min(dist, MAX_RADIUS)
     const angle = Math.atan2(dy, dx)

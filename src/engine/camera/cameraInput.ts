@@ -2,6 +2,7 @@ import type { RefObject } from 'react'
 import { DEFAULT_CAMERA_SETTINGS } from '../../game/cameraSettings'
 import { useSession } from '../../game/session'
 import { useGame } from '../../game/store'
+import { mapRotatedDelta } from '../../lib/landscapeLock'
 import { consumeInteract } from '../player/pose'
 import { dragOrbit, type Orbit } from './orbit'
 
@@ -180,7 +181,8 @@ export function bindCameraInput(
   }
   function pointerMove(event: PointerEvent) {
     if (!drag || drag.id !== event.pointerId || frozen() || doc.pointerLockElement) return
-    rotate(event.clientX - drag.x, event.clientY - drag.y)
+    const { dx, dy } = mapRotatedDelta(event.clientX - drag.x, event.clientY - drag.y)
+    rotate(dx, dy)
     drag.x = event.clientX
     drag.y = event.clientY
   }

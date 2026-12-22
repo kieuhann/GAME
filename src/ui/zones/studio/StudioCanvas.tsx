@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react'
 import { COPY } from '../../../game/data/copy.vi'
+import { isCssLandscapeRotated } from '../../../lib/landscapeLock'
 import {
   addPoint,
   beginStroke,
@@ -79,7 +80,13 @@ export function StudioCanvas({ sketch, revision, color, brush, onSketchChange }:
   useEffect(() => draw(), [draw, revision])
 
   function pointFrom(event: ReactPointerEvent<HTMLCanvasElement>): Point {
-    return mapPointer(event.clientX, event.clientY, event.currentTarget.getBoundingClientRect())
+    const rect = event.currentTarget.getBoundingClientRect()
+    if (isCssLandscapeRotated() && rect.width > 0 && rect.height > 0) {
+      const u = Math.min(1, Math.max(0, (event.clientY - rect.top) / rect.height))
+      const v = Math.min(1, Math.max(0, 1 - (event.clientX - rect.left) / rect.width))
+      return { x: u * CANVAS_WIDTH, y: v * CANVAS_HEIGHT }
+    }
+    return mapPointer(event.clientX, event.clientY, rect)
   }
 
   function onPointerDown(event: ReactPointerEvent<HTMLCanvasElement>) {
