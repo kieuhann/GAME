@@ -45,8 +45,8 @@ export function syncAutoLandscape(): boolean {
   if (touchMobile) root.dataset.touchMobile = 'true'
   else delete root.dataset.touchMobile
 
-  const width = Math.round(window.visualViewport?.width ?? window.innerWidth)
-  const height = Math.round(window.visualViewport?.height ?? window.innerHeight)
+  const width = Math.round(Math.max(window.innerWidth || 0, document.documentElement.clientWidth || 0))
+  const height = Math.round(Math.max(window.innerHeight || 0, document.documentElement.clientHeight || 0))
   const shouldRotate = touchMobile && height > width
 
   if (shouldRotate) {

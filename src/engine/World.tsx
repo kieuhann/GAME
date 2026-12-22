@@ -1,9 +1,10 @@
-import { Canvas } from '@react-three/fiber'
+import { Canvas, useThree } from '@react-three/fiber'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { NeutralToneMapping } from 'three'
 import { useActiveScene, type Session } from '../game/session'
 import { useGame } from '../game/store'
 import { isUnlocked } from '../game/world'
+import { isCssLandscapeRotated } from '../lib/landscapeLock'
 import { useReducedMotion } from '../lib/useReducedMotion'
 import { artPalette } from '../theme'
 import { Clouds, SkyDome } from './art/Sky'
@@ -32,6 +33,36 @@ const COLLISION_DEBUG_BUILD = import.meta.env.DEV || import.meta.env.VITE_TEST_H
 const LazyCollisionDebug = COLLISION_DEBUG_BUILD
   ? lazy(() => import('./collision/CollisionDebug').then((module) => ({ default: module.CollisionDebug })))
   : null
+
+/**
+ * When `.app-shell` is CSS-rotated 90° into landscape on a portrait phone,
+ * `getBoundingClientRect()` swaps width and height so R3F sizes the canvas to
+ * portrait (half-width). This keeps the renderer & camera at full landscape size.
+ */
+function AutoLandscapeViewport() {
+  const size = useThree((state) => state.size)
+  const setSize = useThree((state) => state.setSize)
+
+  useEffect(() => {
+    const sync = () => {
+      if (!isCssLandscapeRotated()) return
+      const w = Math.max(window.innerWidth, window.innerHeight)
+      const h = Math.min(window.innerWidth, window.innerHeight)
+      if (w > 0 && h > 0 && (Math.abs(size.width - w) > 2 || Math.abs(size.height - h) > 2)) {
+        setSize(w, h)
+      }
+    }
+    sync()
+    window.addEventListener('resize', sync)
+    window.addEventListener('orientationchange', sync)
+    return () => {
+      window.removeEventListener('resize', sync)
+      window.removeEventListener('orientationchange', sync)
+    }
+  }, [size.width, size.height, setSize])
+
+  return null
+}
 
 /**
  * The 3D world. Village and Factory use separate sky/background, fog and light
@@ -117,6 +148,7 @@ export function World({ frameloop, ...controls }: { frameloop: Session['frameloo
       <CameraRig reducedMotion={reducedMotion} orbitRef={orbitRef} keysRef={keysRef} {...controls} />
       <Player reducedMotion={reducedMotion} orbitRef={orbitRef} keysRef={keysRef} />
       <GuideArrow reducedMotion={reducedMotion} />
+      <AutoLandscapeViewport />
     </Canvas>
   )
 }
