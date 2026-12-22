@@ -177,6 +177,26 @@ export function FactoryRoom() {
         <pointLight key={z} position={[0, 3.05, z]} intensity={0.55} distance={8} color={artPalette.lampLight} />
       ))}
 
+      {/* Adult Workshop Artisan NPCs standing beside heat/blade/hot-wax stations (cut, dry, mix, pour) */}
+      {[
+        { id: 'artisan-prep', x: -1.7, z: -4.15, apron: '#5E9AC0' },
+        { id: 'artisan-heat', x: 2.1, z: -4.15, apron: '#D87A4A' },
+      ].map((npc) => (
+        <group key={npc.id} position={[npc.x, 0, npc.z]}>
+          {/* Legs */}
+          <mesh position={[-0.12, 0.3, 0]}><cylinderGeometry args={[0.08, 0.08, 0.6, 8]} /><meshStandardMaterial color="#4B3E36" roughness={0.9} /></mesh>
+          <mesh position={[0.12, 0.3, 0]}><cylinderGeometry args={[0.08, 0.08, 0.6, 8]} /><meshStandardMaterial color="#4B3E36" roughness={0.9} /></mesh>
+          {/* Taller adult torso + protective workshop apron */}
+          <mesh position={[0, 0.96, 0]}><cylinderGeometry args={[0.24, 0.27, 0.78, 10]} /><meshStandardMaterial color="#FAF1DC" roughness={0.85} /></mesh>
+          <mesh position={[0, 0.9, 0.16]}><boxGeometry args={[0.36, 0.64, 0.14]} /><meshStandardMaterial color={npc.apron} roughness={0.85} /></mesh>
+          {/* Head + workshop cap */}
+          <mesh position={[0, 1.56, 0]}><sphereGeometry args={[0.22, 10, 8]} /><meshStandardMaterial color={artPalette.skin} roughness={0.85} /></mesh>
+          <mesh position={[0, 1.72, 0]}><cylinderGeometry args={[0.21, 0.23, 0.14, 10]} /><meshStandardMaterial color={npc.apron} roughness={0.85} /></mesh>
+          {/* Warm safety shield emblem */}
+          <mesh position={[0, 1.05, 0.25]}><octahedronGeometry args={[0.07, 0]} /><meshStandardMaterial color="#DFA93B" /></mesh>
+        </group>
+      ))}
+
       {FACTORY_STATIONS.map((station) => {
         const step = FACTORY_STEPS.find(({ id }) => id === station.id)
         if (!step) return null

@@ -196,16 +196,24 @@ export function Garden() {
                   ))}
                   {index === 1 && (
                     <>
-                      {/* Carrot & turmeric peeking from companion soil bed */}
-                      <Cone position={[x - 0.28, 0.64, z]} rotation={[Math.PI, 0, 0]} scale={[0.12, 0.24, 0.12]} color={artPalette.carrot} />
-                      <Sphere position={[x + 0.26, 0.64, z + 0.08]} scale={[0.14, 0.09, 0.09]} color="#DDA633" />
+                      {/* Long tapered carrot + multi-layered 3D cabbage head */}
+                      <Cone position={[x - 0.36, 0.64, z - 0.06]} rotation={[Math.PI, 0, 0]} scale={[0.12, 0.28, 0.12]} color={artPalette.carrot} />
+                      <group position={[x + 0.24, 0.68, z + 0.08]}>
+                        <Sphere position={[0, 0, 0]} scale={[0.16, 0.15, 0.16]} color="#94CC86" />
+                        <Sphere position={[-0.1, -0.02, 0.08]} scale={[0.13, 0.12, 0.08]} color="#6AA85E" />
+                        <Sphere position={[0.1, -0.02, 0.08]} scale={[0.13, 0.12, 0.08]} color="#7AB86E" />
+                        <Sphere position={[0, -0.02, -0.11]} scale={[0.15, 0.12, 0.08]} color="#5C9953" />
+                      </group>
                     </>
                   )}
                   {index === 2 && (
                     <>
-                      {/* Beetroots with burgundy crowns peeking from bed 2 */}
-                      <Sphere position={[x - 0.18, 0.64, z + 0.06]} scale={[0.13, 0.11, 0.13]} color="#9E3150" />
-                      <Sphere position={[x + 0.28, 0.64, z - 0.08]} scale={[0.12, 0.1, 0.12]} color="#9E3150" />
+                      {/* Bulbous beetroots + round glossy tomatoes with green star calyx */}
+                      <Sphere position={[x - 0.34, 0.65, z + 0.06]} scale={[0.14, 0.12, 0.14]} color="#9E3150" />
+                      <Sphere position={[x + 0.02, 0.66, z - 0.1]} scale={[0.13, 0.12, 0.13]} color="#D4473A" />
+                      <Cone position={[x + 0.02, 0.77, z - 0.1]} scale={[0.06, 0.04, 0.06]} color="#4F8A4D" />
+                      <Sphere position={[x + 0.34, 0.66, z + 0.1]} scale={[0.13, 0.12, 0.13]} color="#D4473A" />
+                      <Cone position={[x + 0.34, 0.77, z + 0.1]} scale={[0.06, 0.04, 0.06]} color="#4F8A4D" />
                     </>
                   )}
                 </>

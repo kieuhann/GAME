@@ -1512,3 +1512,337 @@ html[data-touch-mobile='true'] .world-screen .hud-controls {
     transition: none;
   }
 }
+
+/* ── Priority 4: Hero Homepage Copy & 4 Discovery Cards ──────────────────── */
+.title-hero-copy {
+  display: grid;
+  gap: 3px;
+  max-width: 34rem;
+}
+
+.title-hero-tagline {
+  color: #467f4a;
+  font-size: 1.05rem;
+  font-weight: 900;
+}
+
+.title-hero-desc {
+  color: var(--earth-muted);
+  font-size: 0.92rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.title-discovery-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+  max-width: 34rem;
+}
+
+.title-discovery-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 2px solid var(--earth-ink);
+  border-radius: 16px;
+  background: var(--earth-cream);
+  box-shadow: 0 3px 0 rgba(58, 47, 38, 0.22);
+}
+
+.title-discovery-card[data-tone='school'] { background: var(--earth-rose-soft); border-color: #9e4b5c; }
+.title-discovery-card[data-tone='garden'] { background: var(--earth-sage-soft); border-color: #4c7d4b; }
+.title-discovery-card[data-tone='factory'] { background: var(--earth-terracotta-soft); border-color: #ab5e34; }
+.title-discovery-card[data-tone='gallery'] { background: var(--earth-sky-soft); border-color: #4d8099; }
+
+.title-discovery-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border: 1.5px solid var(--earth-ink);
+  border-radius: 12px;
+  background: #fdf9f0;
+}
+
+.title-discovery-card strong {
+  display: block;
+  font-size: 0.86rem;
+  font-weight: 900;
+  color: var(--earth-ink);
+  line-height: 1.15;
+}
+
+.title-discovery-card span {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--earth-muted);
+  line-height: 1.25;
+}
+
+/* ── Priority 3: 6-Zone Factory Bar & Adult Safety Banner ────────────────── */
+.factory-six-wrap {
+  grid-area: 2 / 2;
+  align-self: start;
+  justify-self: center;
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.factory-six-bar {
+  grid-area: auto;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.factory-adult-chip {
+  position: absolute;
+  top: -7px;
+  right: -6px;
+  font-size: 0.85rem;
+}
+
+.factory-safety-banner {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border: 1.5px solid #4c7d4b;
+  border-radius: 999px;
+  background: var(--earth-sage-soft);
+  color: var(--earth-ink);
+  font-size: 0.78rem;
+  font-weight: 850;
+}
+
+.factory-safety-banner[data-adult='true'] {
+  border-color: #b85d2d;
+  background: #fce4d4;
+  color: #6b2e12;
+}
+
+.hud-adult-badge {
+  margin-inline-start: 4px;
+  font-size: 0.95rem;
+}
+
+/* ── Priority 2: 3D School Entry Bar, Veggie Explorer, Eco & Lab Rooms ───── */
+.school-3d-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.school-enter-3d-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px !important;
+  padding: 6px 14px !important;
+  font-size: 0.88rem;
+}
+
+.school-extra-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.mini-tab-pill {
+  min-height: 40px;
+  padding: 5px 12px;
+  border: 2px solid var(--earth-ink);
+  border-radius: 999px;
+  background: var(--earth-cream);
+  color: var(--earth-ink);
+  font-size: 0.82rem;
+  font-weight: 850;
+  cursor: pointer;
+}
+
+.mini-tab-pill.is-active {
+  background: var(--earth-ochre-soft);
+  box-shadow: 0 2px 0 var(--earth-ink);
+}
+
+.veggie-explorer-box,
+.eco-class-box,
+.lab-class-box {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border: 2px solid #b99974;
+  border-radius: 18px;
+  background: #fdf9f0;
+}
+
+.veggie-explorer-head {
+  font-size: 0.84rem;
+  font-weight: 850;
+  color: var(--earth-muted);
+}
+
+.veggie-explorer-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.veggie-explorer-fact {
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: var(--earth-sage-soft);
+  border: 1.5px solid #6ca86b;
+  font-size: 0.86rem;
+}
+
+.veggie-explorer-fact strong {
+  display: block;
+  margin-bottom: 2px;
+}
+
+.eco-class-head h4,
+.lab-class-box h4 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 900;
+  color: #365936;
+}
+
+.eco-class-head p {
+  font-size: 0.85rem;
+  color: var(--earth-muted);
+}
+
+.eco-current-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border: 2px dashed #6ca86b;
+  border-radius: 16px;
+  background: #f5fbf2;
+  font-size: 1rem;
+}
+
+.eco-item-emoji {
+  font-size: 2rem;
+}
+
+.eco-bins-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.eco-bin-btn {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  min-height: 68px;
+  padding: 8px;
+  border: 2.5px solid var(--earth-ink);
+  border-radius: 16px;
+  background: #fdf9f0;
+  font-weight: 850;
+  box-shadow: 0 3px 0 var(--earth-ink);
+  cursor: pointer;
+}
+
+.eco-bin-cap {
+  width: 34px;
+  height: 12px;
+  border-radius: 6px;
+  border: 1.5px solid var(--earth-ink);
+}
+
+.eco-done-box {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--earth-sage-soft);
+}
+
+.eco-water-tip {
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: var(--earth-sky-soft);
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #2f576d;
+}
+
+.lab-steps-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 10px;
+}
+
+.lab-step-card {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 8px;
+  padding: 10px;
+  border: 1.5px solid #c9a77c;
+  border-radius: 14px;
+  background: #faf3e3;
+  text-align: center;
+  font-size: 0.84rem;
+}
+
+.lab-veggie-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.lab-mix-bowl {
+  display: grid;
+  place-items: center;
+  width: 78px;
+  height: 78px;
+  border: 2.5px solid var(--earth-ink);
+  border-radius: 50%;
+  transition: background-color 200ms ease;
+}
+
+.lab-bowl-art {
+  width: 56px;
+  height: 56px;
+}
+
+.lab-flower-svg {
+  width: 120px;
+  height: 104px;
+}
+
+html[data-auto-landscape='true'] .title-discovery-grid {
+  gap: 5px;
+}
+
+html[data-auto-landscape='true'] .title-discovery-card {
+  padding: 4px 7px;
+}
+
+html[data-auto-landscape='true'] .title-discovery-card span {
+  display: none;
+}
+
+html[data-auto-landscape='true'] .title-hero-desc {
+  font-size: 0.78rem;
+}

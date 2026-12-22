@@ -94,6 +94,7 @@ function WorldScreen() {
   const worldEpoch = useSession((session) => session.worldEpoch)
   const mode = useSession((session) => session.mode)
   const panelOpen = useSession((session) => session.panel !== null)
+  const inSchoolInterior = useSession((session) => session.inSchoolInterior)
   const activeScene = useActiveScene()
   const chapter = useGame((store) => store.state.quest.chapter)
   const [tutorialDoneForEpoch, setTutorialDoneForEpoch] = useState<number | null>(null)
@@ -177,7 +178,11 @@ function WorldScreen() {
         />
       </div>
       <h1 id="world-heading" className="hud-chip hud-location" tabIndex={-1} ref={heading}>
-        {activeScene === 'factory' ? COPY['hud.factory'] : COPY['hud.plaza']}
+        {inSchoolInterior
+          ? COPY['hud.schoolInterior']
+          : activeScene === 'factory'
+            ? COPY['hud.factory']
+            : COPY['hud.plaza']}
       </h1>
       <PlayerCard />
       <BgmToggle />
@@ -188,13 +193,18 @@ function WorldScreen() {
         </div>
         <HudActions mapVisible={mapVisible} onToggleMap={() => useSession.getState().toggleMap()} />
       </div>
-      <WorldMiniMap key={`map-${worldEpoch}`} visible={mapVisible && activeScene === 'village'} />
+      <WorldMiniMap key={`map-${worldEpoch}`} visible={mapVisible && activeScene === 'village' && !inSchoolInterior} />
       <FactoryFourStages />
       <FactoryProgress />
       <ZoneGuideHint tutorialOpen={tutorialOpen} />
       <div className="hud-lower">
         <InteractPrompt onInteract={requestInteract} />
         <ObjectiveBar />
+        {inSchoolInterior && !panelOpen && (
+          <Button className="hud-practice-exit" variant="plain" onClick={() => useSession.getState().exitSchoolInterior()}>
+            <NotebookIcon name="arrow" />{COPY['school.exit3d']}
+          </Button>
+        )}
         {mode === 'practice' && !panelOpen && (
           <Button className="hud-practice-exit" variant="plain" onClick={exitPracticeToWorld}>
             <NotebookIcon name="arrow" />{COPY['practice.exit']}

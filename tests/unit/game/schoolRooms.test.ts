@@ -3,12 +3,17 @@ import { COPY } from '../../../src/game/data/copy.vi'
 import {
   buildMemoryDeck,
   DETECTIVE_SCENES,
+  ECO_WASTE_ITEMS,
   FACTORY_FOUR_STAGES,
+  FACTORY_SIX_ZONES,
   factoryFourStageIndex,
+  factorySixZoneIndex,
   idleHintKey,
+  isAdultSupervisedFactoryStep,
   isMemoryMatch,
   PLAY_TOGETHER_CLASSES,
   RACE_QUESTIONS,
+  SCHOOL_INTERIOR_ROOMS,
   SCHOOL_ROOMS,
   VEGGIE_MUSIC_PROMPTS,
   VEGGIES,
@@ -105,4 +110,21 @@ it('maps 8 durable factory steps cleanly onto the 4 left-to-right visual stages 
   expect(PLAY_TOGETHER_CLASSES).toHaveLength(4)
   for (const room of PLAY_TOGETHER_CLASSES) expect(COPY[room.labelKey]).toBeTruthy()
   expect(veggieById('cacao').englishWord).toBe('cacao')
+  expect(veggieById('tomato').englishWord).toBe('tomato')
+  expect(veggieById('cabbage').englishWord).toBe('cabbage')
+
+  expect(SCHOOL_INTERIOR_ROOMS).toHaveLength(4)
+  for (const room of SCHOOL_INTERIOR_ROOMS) expect(COPY[room.labelKey]).toBeTruthy()
+  expect(ECO_WASTE_ITEMS).toHaveLength(6)
+  for (const item of ECO_WASTE_ITEMS) expect(COPY[item.labelKey]).toBeTruthy()
+
+  expect(FACTORY_SIX_ZONES).toHaveLength(6)
+  for (const zone of FACTORY_SIX_ZONES) expect(COPY[zone.labelKey]).toBeTruthy()
+  expect([0, 1, 2, 3, 4, 5, 6, 7, 8].map(factorySixZoneIndex)).toEqual([0, 1, 1, 2, 2, 3, 4, 5, 6])
+  expect(isAdultSupervisedFactoryStep('cut')).toBe(true)
+  expect(isAdultSupervisedFactoryStep('dry')).toBe(true)
+  expect(isAdultSupervisedFactoryStep('mix')).toBe(true)
+  expect(isAdultSupervisedFactoryStep('pour')).toBe(true)
+  expect(isAdultSupervisedFactoryStep('receive')).toBe(false)
+  expect(isAdultSupervisedFactoryStep('pack')).toBe(false)
 })

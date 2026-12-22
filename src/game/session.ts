@@ -4,6 +4,7 @@ import type { FactoryInteraction } from './factory'
 import type { GardenAction } from './garden'
 import { assertInvariants, assertPracticeUntouched } from './invariants'
 import { activeSave, advancePractice, createPractice, type PracticeSessionState } from './practice'
+import type { SchoolInteriorRoomId } from './data/schoolRooms'
 import { useGame } from './store'
 import type { GameEvent, PanelId, SaveState, Vec3, ZoneId } from './types'
 
@@ -40,6 +41,12 @@ export interface Session {
   lookEntryRequested: boolean
   /** HUD minimap visibility survives panel flows and in-session restarts. */
   mapVisible: boolean
+  /** True when the player has walked inside the real 3D School building interior. */
+  inSchoolInterior: boolean
+  /** Nearest 3D classroom teacher/table or exit door while inside the School. */
+  nearbySchoolRoom: SchoolInteriorRoomId | 'exit' | null
+  /** Active classroom opened from inside the 3D School building. */
+  activeSchoolRoom: SchoolInteriorRoomId | null
   openPanel: (panel: PanelId) => void
   closePanel: () => void
   setFrameloop: (frameloop: Session['frameloop']) => void
@@ -59,6 +66,10 @@ export interface Session {
   toggleMap: () => void
   armLookEntry: () => void
   consumeLookEntry: () => boolean
+  enterSchoolInterior: () => void
+  exitSchoolInterior: () => void
+  setNearbySchoolRoom: (room: SchoolInteriorRoomId | 'exit' | null) => void
+  openSchoolRoom: (room: SchoolInteriorRoomId) => void
   resetWorld: () => void
 }
 
@@ -81,6 +92,9 @@ export const useSession = create<Session>()((set, get) => ({
   restartRequested: false,
   lookEntryRequested: false,
   mapVisible: true,
+  inSchoolInterior: false,
+  nearbySchoolRoom: null,
+  activeSchoolRoom: null,
   openPanel: (panel) => set({
     panel,
     frameloop: 'never',
@@ -195,6 +209,32 @@ export const useSession = create<Session>()((set, get) => ({
     set({ lookEntryRequested: false })
     return true
   },
+  enterSchoolInterior: () => set({
+    inSchoolInterior: true,
+    nearbySchoolRoom: null,
+    activeSchoolRoom: null,
+    panel: null,
+    frameloop: 'always',
+    nearbyZone: null,
+    nearbyGarden: null,
+    nearbyFactory: null,
+  }),
+  exitSchoolInterior: () => set({
+    inSchoolInterior: false,
+    nearbySchoolRoom: null,
+    activeSchoolRoom: null,
+    panel: null,
+    frameloop: 'always',
+  }),
+  setNearbySchoolRoom: (nearbySchoolRoom) => set((state) => state.nearbySchoolRoom === nearbySchoolRoom
+    ? state
+    : { nearbySchoolRoom }),
+  openSchoolRoom: (room) => set({
+    activeSchoolRoom: room,
+    panel: 'school',
+    frameloop: 'never',
+    nearbySchoolRoom: null,
+  }),
   resetWorld: () => set(({ worldEpoch }) => ({
     worldEpoch: worldEpoch + 1,
     mode: 'quest',
@@ -211,6 +251,9 @@ export const useSession = create<Session>()((set, get) => ({
     lockedAttempt: null,
     restartRequested: false,
     lookEntryRequested: false,
+    inSchoolInterior: false,
+    nearbySchoolRoom: null,
+    activeSchoolRoom: null,
   })),
 }))
 

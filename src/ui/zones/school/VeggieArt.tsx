@@ -167,6 +167,50 @@ export function VeggieArt({ veggie, className = 'veggie-art', smiling = true }: 
           )}
         </g>
       )}
+
+      {veggie === 'tomato' && (
+        <g>
+          {/* Curved green vine stem & 5-pointed leafy calyx */}
+          <path d="M48 25 C47 17 51 11 58 12" fill="none" stroke="#4D7E42" strokeWidth="3.2" strokeLinecap="round" />
+          {/* Plump glossy round tomato */}
+          <path d="M48 27 C67 26 78 39 76 57 C74 74 62 84 48 84 C34 84 22 74 20 57 C18 39 29 26 48 27 Z" fill="#D4473A" stroke="#4B1F1B" strokeWidth="2.8" />
+          {/* Natural tomato dimple & star-shaped green calyx */}
+          <path d="M48 26 L36 22 L43 31 L30 34 L44 35 L48 42 L52 35 L66 34 L53 31 L60 22 Z" fill="#5A964D" stroke="#31542B" strokeWidth="1.9" strokeLinejoin="round" />
+          {/* Soft natural gloss highlight */}
+          <ellipse cx="33" cy="46" rx="5.5" ry="9" fill="#F29B8E" opacity="0.55" transform="rotate(-18 33 46)" />
+          {smiling && (
+            <g>
+              <circle cx="40" cy="57" r="2.5" fill="#3B1A17" />
+              <circle cx="56" cy="57" r="2.5" fill="#3B1A17" />
+              <circle cx="35" cy="61" r="2.9" fill="#F2A499" opacity="0.75" />
+              <circle cx="61" cy="61" r="2.9" fill="#F2A499" opacity="0.75" />
+              <path d="M44 62 Q48 66 52 62" fill="none" stroke="#3B1A17" strokeWidth="2.2" strokeLinecap="round" />
+            </g>
+          )}
+        </g>
+      )}
+
+      {veggie === 'cabbage' && (
+        <g>
+          {/* Outer ruffled spreading cabbage leaves */}
+          <path d="M22 62 C11 50 15 30 30 24 C36 14 58 14 66 24 C81 30 85 50 74 62 C78 76 62 86 48 84 C34 86 18 76 22 62 Z" fill="#5B9B56" stroke="#2D522B" strokeWidth="2.6" strokeLinejoin="round" />
+          {/* Middle overlapping cupped cabbage leaves */}
+          <path d="M26 56 C22 38 35 24 48 25 C61 24 74 38 70 56 C67 72 58 80 48 80 C38 80 29 72 26 56 Z" fill="#77B56B" stroke="#355E32" strokeWidth="2.3" />
+          <path d="M30 42 C38 34 52 38 56 54 C59 66 51 78 39 76 C28 73 24 54 30 42 Z" fill="#8CC77E" stroke="#3C6B38" strokeWidth="2" />
+          <path d="M66 42 C58 34 45 39 42 54 C39 67 47 78 58 76 C68 73 72 54 66 42 Z" fill="#9FD490" stroke="#3C6B38" strokeWidth="2" />
+          {/* Crisp pale-sage leaf veins */}
+          <path d="M48 79 V52 M48 68 L36 58 M48 66 L60 56" fill="none" stroke="#E2F2D5" strokeWidth="2.2" strokeLinecap="round" />
+          {smiling && (
+            <g>
+              <circle cx="41" cy="54" r="2.4" fill="#264024" />
+              <circle cx="55" cy="54" r="2.4" fill="#264024" />
+              <circle cx="36" cy="58" r="2.6" fill="#E3A5AE" opacity="0.65" />
+              <circle cx="60" cy="58" r="2.6" fill="#E3A5AE" opacity="0.65" />
+              <path d="M45 59 Q48 63 51 59" fill="none" stroke="#264024" strokeWidth="2.1" strokeLinecap="round" />
+            </g>
+          )}
+        </g>
+      )}
     </svg>
   )
 }

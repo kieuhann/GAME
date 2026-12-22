@@ -1,7 +1,7 @@
 import { Canvas, useThree } from '@react-three/fiber'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { NeutralToneMapping } from 'three'
-import { useActiveScene, type Session } from '../game/session'
+import { useActiveScene, useSession, type Session } from '../game/session'
 import { useGame } from '../game/store'
 import { isUnlocked } from '../game/world'
 import { isCssLandscapeRotated } from '../lib/landscapeLock'
@@ -25,6 +25,8 @@ import { Lights } from './Lights'
 import { GuideArrow } from './player/GuideArrow'
 import { Player } from './player/Player'
 import { registerRenderer } from './rendererInfo'
+import { SchoolInterior } from './school/SchoolInterior'
+import { SchoolTrigger } from './school/SchoolTrigger'
 import { Village } from './village/Village'
 
 // Production builds compile the debug overlay out entirely; dev/hooks builds
@@ -40,15 +42,18 @@ const LazyCollisionDebug = COLLISION_DEBUG_BUILD
  * portrait (half-width). This keeps the renderer & camera at full landscape size.
  */
 function AutoLandscapeViewport() {
-  const size = useThree((state) => state.size)
-  const setSize = useThree((state) => state.setSize)
+  const size = useThree((state) => state?.size)
+  const setSize = useThree((state) => state?.setSize)
+  const sizeWidth = size?.width ?? 0
+  const sizeHeight = size?.height ?? 0
 
   useEffect(() => {
+    if (typeof setSize !== 'function') return
     const sync = () => {
       if (!isCssLandscapeRotated()) return
       const w = Math.max(window.innerWidth, window.innerHeight)
       const h = Math.min(window.innerWidth, window.innerHeight)
-      if (w > 0 && h > 0 && (Math.abs(size.width - w) > 2 || Math.abs(size.height - h) > 2)) {
+      if (w > 0 && h > 0 && (Math.abs(sizeWidth - w) > 2 || Math.abs(sizeHeight - h) > 2)) {
         setSize(w, h)
       }
     }
@@ -59,7 +64,7 @@ function AutoLandscapeViewport() {
       window.removeEventListener('resize', sync)
       window.removeEventListener('orientationchange', sync)
     }
-  }, [size.width, size.height, setSize])
+  }, [sizeWidth, sizeHeight, setSize])
 
   return null
 }
@@ -73,6 +78,7 @@ export function World({ frameloop, ...controls }: { frameloop: Session['frameloo
   const savedReducedMotion = useGame((store) => store.state.settings.reducedMotion)
   const reducedMotion = useReducedMotion(savedReducedMotion)
   const activeScene = useActiveScene()
+  const inSchoolInterior = useSession((session) => session.inSchoolInterior)
   const gardenUnlocked = useGame((store) => isUnlocked(store.state, 'garden'))
   const worldModel = activeScene === 'factory' ? FACTORY_MODEL : modelForScene('village', gardenUnlocked)
   const showCollisionDebug = COLLISION_DEBUG_BUILD
@@ -119,21 +125,27 @@ export function World({ frameloop, ...controls }: { frameloop: Session['frameloo
     >
       <color
         attach="background"
-        args={[activeScene === 'village' ? artPalette.skyHorizon : artPalette.plasterCool]}
+        args={[activeScene === 'village' && !inSchoolInterior ? artPalette.skyHorizon : artPalette.plasterCool]}
       />
-      {activeScene === 'village' && (
+      {activeScene === 'village' && !inSchoolInterior && (
         <>
           <fog attach="fog" args={[artPalette.fog, 50, 132]} />
           <SkyDome />
           <Clouds reducedMotion={reducedMotion} />
         </>
       )}
-      <Lights scene={activeScene} />
-      <group visible={activeScene === 'village'}>
+      <Lights scene={inSchoolInterior ? 'factory' : activeScene} />
+      <group visible={activeScene === 'village' && !inSchoolInterior}>
         <Village />
       </group>
+      {inSchoolInterior && (
+        <group>
+          <SchoolInterior />
+          <SchoolTrigger />
+        </group>
+      )}
       {factoryMounted && (
-        <group visible={activeScene === 'factory'}>
+        <group visible={activeScene === 'factory' && !inSchoolInterior}>
           <FactoryRoom />
           <FactoryTrigger />
         </group>

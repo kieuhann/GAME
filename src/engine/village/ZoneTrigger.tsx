@@ -125,8 +125,8 @@ export function ZoneTrigger() {
     const session = useSession.getState()
     const save = useGame.getState().state
     const saveNow = activeSave(session, save)
-    // A hidden village must not consume an edge the factory sensor needs.
-    if (saveNow.world.sceneId !== 'village') {
+    // A hidden village (factory or walkable 3D school interior) must not consume interaction edges.
+    if (saveNow.world.sceneId !== 'village' || session.inSchoolInterior) {
       session.setNearbyZone(null)
       session.setNearbyGarden(null)
       return

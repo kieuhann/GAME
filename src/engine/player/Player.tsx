@@ -15,6 +15,7 @@ import { cameraState } from '../camera/cameraState'
 import type { Orbit } from '../camera/orbit'
 import { getAsset } from '../assets/registry'
 import { modelForScene } from '../collision/worldModels'
+import { SCHOOL_INTERIOR_MODEL, SCHOOL_INTERIOR_SPAWN } from '../school/schoolModel'
 import { cheerSignal } from './cheer'
 import type { RewardSnapshot } from './cheer'
 import { easeFacing } from './facing'
@@ -88,7 +89,9 @@ export function Player({ reducedMotion, orbitRef, keysRef }: {
   const reducedMotionRef = useRef(reducedMotion)
 
   const activeScene = useActiveScene()
+  const inSchoolInterior = useSession((session) => session.inSchoolInterior)
   const lastSceneRef = useRef(activeScene)
+  const lastSchoolRef = useRef(inSchoolInterior)
   const preset = useGame((store) => store.state.player.preset)
   const gardenUnlocked = useGame((store) => isUnlocked(store.state, 'garden'))
   // The closed garden gate is a physical barrier only while the garden is
@@ -96,8 +99,8 @@ export function Player({ reducedMotion, orbitRef, keysRef }: {
   // Player movement reads the derived model; the camera still consumes
   // `sceneCameraBlockerBoxes` until 11B.1 moves it onto the same model.
   const worldModel = useMemo(
-    () => modelForScene(activeScene, gardenUnlocked),
-    [activeScene, gardenUnlocked],
+    () => inSchoolInterior ? SCHOOL_INTERIOR_MODEL : modelForScene(activeScene, gardenUnlocked),
+    [activeScene, gardenUnlocked, inSchoolInterior],
   )
   const parts = useMemo<PlayerPartRefs>(() => ({
     body: bodyRef,
@@ -136,6 +139,18 @@ export function Player({ reducedMotion, orbitRef, keysRef }: {
     groupRef.current?.position.set(position.x, position.y, position.z)
     setPlayerPose({ x: position.x, y: position.y, z: position.z, yaw })
   }, [activeScene])
+
+  useEffect(() => {
+    if (lastSchoolRef.current === inSchoolInterior) return
+    lastSchoolRef.current = inSchoolInterior
+    if (inSchoolInterior) {
+      const pos = { x: SCHOOL_INTERIOR_SPAWN.x, y: SCHOOL_INTERIOR_SPAWN.y, z: SCHOOL_INTERIOR_SPAWN.z }
+      stateRef.current = { position: pos, velocity: { x: 0, z: 0 }, yaw: SCHOOL_INTERIOR_SPAWN.yaw }
+      displayedYawRef.current = SCHOOL_INTERIOR_SPAWN.yaw
+      groupRef.current?.position.set(pos.x, pos.y, pos.z)
+      setPlayerPose({ ...pos, yaw: SCHOOL_INTERIOR_SPAWN.yaw })
+    }
+  }, [inSchoolInterior])
 
   useEffect(() => {
     reducedMotionRef.current = reducedMotion
@@ -250,6 +265,16 @@ export function Player({ reducedMotion, orbitRef, keysRef }: {
       cheer = Math.sin(Math.PI * Math.min(1, elapsed))
     }
 
+    const sessionNow = useSession.getState()
+    const nearSomething = !reducedMotion
+      && speed < 0.2
+      && (sessionNow.nearbyZone !== null
+        || sessionNow.nearbyGarden !== null
+        || sessionNow.nearbyFactory !== null
+        || sessionNow.nearbySchoolRoom !== null)
+    const greetWave = nearSomething ? Math.sin(clockRef.current * 7.2) * 0.24 : 0
+    const greetLift = nearSomething ? 1.55 : 0
+
     const idle = reducedMotion ? 0 : Math.sin(clockRef.current * 1.7) * 0.006
     const body = bodyRef.current
     if (body) {
@@ -266,7 +291,7 @@ export function Player({ reducedMotion, orbitRef, keysRef }: {
     if (head) {
       head.position.y = PLAYER_HEAD_HEIGHT + idle * 1.4 + cheer * 0.02
       head.rotation.x = pose.headNodX * (1 - cheer) - cheer * 0.12
-      head.rotation.z = pose.headTiltZ * (1 - cheer) + idle * 0.5
+      head.rotation.z = pose.headTiltZ * (1 - cheer) + idle * 0.5 + (nearSomething ? 0.09 : 0)
     }
 
     if (armLeftRef.current) {
@@ -275,7 +300,7 @@ export function Player({ reducedMotion, orbitRef, keysRef }: {
     }
     if (armRightRef.current) {
       armRightRef.current.rotation.x = pose.armRightX - cheer * 0.25
-      armRightRef.current.rotation.z = 0.06 + cheer * ARM_RAISE
+      armRightRef.current.rotation.z = 0.06 + Math.max(cheer * ARM_RAISE, greetLift + greetWave)
     }
     if (elbowLeftRef.current) elbowLeftRef.current.rotation.x = pose.elbowLeftX * (1 - cheer)
     if (elbowRightRef.current) elbowRightRef.current.rotation.x = pose.elbowRightX * (1 - cheer)

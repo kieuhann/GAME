@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react'
 import { COPY, type CopyKey } from '../../game/data/copy.vi'
 import { FACTORY_COLOURS, FACTORY_STEPS } from '../../game/data/factoryProcess'
+import { isAdultSupervisedFactoryStep, SCHOOL_INTERIOR_ROOMS } from '../../game/data/schoolRooms'
 import { ZONES } from '../../game/data/zones'
 import { canStartStation, factoryStepStatus, isFactoryStepInteractive } from '../../game/factory'
 import type { GardenAction } from '../../game/garden'
@@ -25,6 +26,7 @@ export function InteractPrompt({ onInteract }: { onInteract?: () => void } = {})
   const nearbyZone = useSession((session) => session.nearbyZone)
   const nearbyGarden = useSession((session) => session.nearbyGarden)
   const nearbyFactory = useSession((session) => session.nearbyFactory)
+  const nearbySchoolRoom = useSession((session) => session.nearbySchoolRoom)
   const factoryDryRunning = useSession((session) => session.factoryDryRunning)
   const factoryColour = useSession((session) => session.factoryColour)
   const panel = useSession((session) => session.panel)
@@ -44,9 +46,31 @@ export function InteractPrompt({ onInteract }: { onInteract?: () => void } = {})
   const dryRunning = factoryDryRunning && factoryStep?.id === 'dry' && factoryStatus === 'current'
   // Station 6 offers pot choices instead of a dead E until a colour is chosen.
   const choosingColour = factoryStep?.id === 'mix' && factoryStatus === 'current' && !factoryCanStart
+  const adultSupervised = factoryStep !== null && isAdultSupervisedFactoryStep(factoryStep.id)
+  const schoolRoomObj = nearbySchoolRoom !== null && nearbySchoolRoom !== 'exit' && panel === null
+    ? SCHOOL_INTERIOR_ROOMS.find((r) => r.id === nearbySchoolRoom) ?? null
+    : null
 
   return (
     <div className="hud-interact" role="status" aria-live="polite" aria-atomic="true">
+      {nearbySchoolRoom === 'exit' && panel === null && (
+        <p className="hud-chip hud-interact-pill hud-interact-tap" onClick={onInteract}>
+          <kbd className="hud-keycap">{COPY['controls.key.interact']}</kbd>{' '}
+          <NotebookIcon name="arrow" />
+          <span>{COPY['school.exit3d']}</span>
+        </p>
+      )}
+      {schoolRoomObj && (
+        <p className="hud-chip hud-interact-pill hud-interact-tap" onClick={onInteract}>
+          <kbd className="hud-keycap">{COPY['controls.key.interact']}</kbd>{' '}
+          <NotebookIcon name="book" />
+          <span>
+            <strong>{COPY[schoolRoomObj.labelKey]}</strong>
+            {' · '}
+            {COPY['school.room3d.prompt']}
+          </span>
+        </p>
+      )}
       {garden && (
         <p className="hud-chip hud-interact-pill hud-interact-tap" onClick={onInteract}>
           <kbd className="hud-keycap">{COPY['controls.key.interact']}</kbd>{' '}
@@ -91,6 +115,9 @@ export function InteractPrompt({ onInteract }: { onInteract?: () => void } = {})
             {' · '}
             {COPY[factoryStep.id === 'mix' ? 'factory.action.mixReady' : factoryStep.actionKey]}
           </span>
+          {adultSupervised && (
+            <span className="hud-adult-badge" aria-hidden="true">🛡️</span>
+          )}
         </p>
       )}
       {!garden && factoryStep !== null && dryRunning && (

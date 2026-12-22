@@ -17,6 +17,8 @@ export type VeggieId =
   | 'spinach'
   | 'sweetpotato'
   | 'cacao'
+  | 'tomato'
+  | 'cabbage'
 
 export interface VeggieInfo {
   id: VeggieId
@@ -99,6 +101,26 @@ export const VEGGIES: readonly VeggieInfo[] = [
     swatch: '#7B4E34',
     accent: '#E6D1BF',
     englishWord: 'cacao',
+  },
+  {
+    id: 'tomato',
+    nameViKey: 'veggie.tomato.vi',
+    nameEnKey: 'veggie.tomato.en',
+    colorNameKey: 'veggie.tomato.color',
+    factKey: 'veggie.tomato.fact',
+    swatch: '#D4473A',
+    accent: '#F5C7C1',
+    englishWord: 'tomato',
+  },
+  {
+    id: 'cabbage',
+    nameViKey: 'veggie.cabbage.vi',
+    nameEnKey: 'veggie.cabbage.en',
+    colorNameKey: 'veggie.cabbage.color',
+    factKey: 'veggie.cabbage.fact',
+    swatch: '#6EA863',
+    accent: '#D8EDD3',
+    englishWord: 'cabbage',
   },
 ] as const
 
@@ -359,4 +381,75 @@ export function factoryFourStageIndex(stepsDoneCount: number): 0 | 1 | 2 | 3 | 4
   if (stepsDoneCount === 6) return 2
   if (stepsDoneCount === 7) return 3
   return 4
+}
+
+// ── Priority 2: Walkable 3D School Interior (4 Furnished Classrooms) ────────
+export type SchoolInteriorRoomId = 'color' | 'veggie' | 'eco' | 'lab'
+
+export interface SchoolInteriorRoom {
+  id: SchoolInteriorRoomId
+  labelKey: CopyKey
+  accent: string
+  /** Interact anchor inside the 16x12 m walkable 3D School interior. */
+  x: number
+  z: number
+}
+
+export const SCHOOL_INTERIOR_ROOMS: readonly SchoolInteriorRoom[] = [
+  { id: 'color', labelKey: 'school.room3d.color', accent: '#D87A4A', x: -4.2, z: -2.8 },
+  { id: 'veggie', labelKey: 'school.room3d.veggie', accent: '#6CA86B', x: 4.2, z: -2.8 },
+  { id: 'eco', labelKey: 'school.room3d.eco', accent: '#5E9AC0', x: -4.2, z: 2.2 },
+  { id: 'lab', labelKey: 'school.room3d.lab', accent: '#D9A434', x: 4.2, z: 2.2 },
+] as const
+
+export type WasteBinId = 'organic' | 'recycle' | 'other'
+
+export interface EcoWasteItem {
+  id: string
+  labelKey: CopyKey
+  bin: WasteBinId
+  emoji: string
+}
+
+export const ECO_WASTE_ITEMS: readonly EcoWasteItem[] = [
+  { id: 'carrot-peel', labelKey: 'school.eco.item.carrotPeel', bin: 'organic', emoji: '🥕' },
+  { id: 'leaves', labelKey: 'school.eco.item.leaves', bin: 'organic', emoji: '🍃' },
+  { id: 'bottle', labelKey: 'school.eco.item.bottle', bin: 'recycle', emoji: '🧴' },
+  { id: 'paper-box', labelKey: 'school.eco.item.paperBox', bin: 'recycle', emoji: '📦' },
+  { id: 'battery', labelKey: 'school.eco.item.battery', bin: 'other', emoji: '🔋' },
+  { id: 'wrapper', labelKey: 'school.eco.item.wrapper', bin: 'other', emoji: '🍬' },
+] as const
+
+// ── Priority 3: 6-Zone Crayon Factory + Adult Supervision Safety ────────────
+export interface FactorySixZone {
+  index: 0 | 1 | 2 | 3 | 4 | 5
+  id: 'receive' | 'prep' | 'color' | 'mix' | 'mold' | 'pack'
+  labelKey: CopyKey
+  accent: string
+  adultSupervision: boolean
+}
+
+export const FACTORY_SIX_ZONES: readonly FactorySixZone[] = [
+  { index: 0, id: 'receive', labelKey: 'factory.six.1', accent: '#6CA86B', adultSupervision: false },
+  { index: 1, id: 'prep', labelKey: 'factory.six.2', accent: '#5E9AC0', adultSupervision: true },
+  { index: 2, id: 'color', labelKey: 'factory.six.3', accent: '#D87A4A', adultSupervision: true },
+  { index: 3, id: 'mix', labelKey: 'factory.six.4', accent: '#D9A434', adultSupervision: true },
+  { index: 4, id: 'mold', labelKey: 'factory.six.5', accent: '#C86478', adultSupervision: true },
+  { index: 5, id: 'pack', labelKey: 'factory.six.6', accent: '#7B4E34', adultSupervision: false },
+] as const
+
+/** Steps involving blades, high heat, or hot molten wax require adult supervision. */
+export function isAdultSupervisedFactoryStep(step: FactoryStepId | null): boolean {
+  return step === 'cut' || step === 'dry' || step === 'mix' || step === 'pour'
+}
+
+/** Maps the 8 durable factory steps cleanly onto the 6 factory zones. */
+export function factorySixZoneIndex(stepsDoneCount: number): 0 | 1 | 2 | 3 | 4 | 5 | 6 {
+  if (stepsDoneCount === 0) return 0
+  if (stepsDoneCount <= 2) return 1
+  if (stepsDoneCount <= 4) return 2
+  if (stepsDoneCount === 5) return 3
+  if (stepsDoneCount === 6) return 4
+  if (stepsDoneCount === 7) return 5
+  return 6
 }

@@ -90,7 +90,7 @@ it('walks through the Play Together school hallway into all 4 icon-signed classr
   expect(container.querySelector('.english-speaker-btn')).not.toBeNull()
 })
 
-it('renders the 4 visual left-to-right factory stages when inside the factory', async () => {
+it('renders the 6-zone factory workflow bar with adult safety badge inside the factory', async () => {
   const base = initialSave()
   useGame.setState({
     state: {
@@ -103,9 +103,20 @@ it('renders the 4 visual left-to-right factory stages when inside the factory', 
   })
   await act(async () => root.render(<FactoryFourStages />))
   const stages = container.querySelectorAll('.factory-four-step')
-  expect(stages).toHaveLength(4)
+  expect(stages).toHaveLength(6)
   expect(stages[0]?.classList.contains('is-done')).toBe(true)
-  expect(stages[1]?.classList.contains('is-current')).toBe(true)
+  expect(stages[3]?.classList.contains('is-current')).toBe(true)
+  expect(container.textContent).toContain(COPY['factory.safety.adult'])
+})
+
+it('opens and exits the walkable 3D school interior session cleanly', () => {
+  useSession.getState().enterSchoolInterior()
+  expect(useSession.getState().inSchoolInterior).toBe(true)
+  useSession.getState().openSchoolRoom('eco')
+  expect(useSession.getState().activeSchoolRoom).toBe('eco')
+  expect(useSession.getState().panel).toBe('school')
+  useSession.getState().exitSchoolInterior()
+  expect(useSession.getState().inSchoolInterior).toBe(false)
 })
 
 it('renders the portrait rotate-phone icon prompt and lets the user dismiss it', async () => {

@@ -9,12 +9,16 @@ interface Props {
   onNewGame: () => void
 }
 
-const JOURNEY_STEPS: readonly { key: CopyKey; icon: NotebookIconName; tone: string }[] = [
-  { key: 'intro.step.school', icon: 'book', tone: 'school' },
-  { key: 'intro.step.garden', icon: 'seed', tone: 'garden' },
-  { key: 'intro.step.factory', icon: 'gear', tone: 'factory' },
-  { key: 'intro.step.studio', icon: 'crayon', tone: 'studio' },
-  { key: 'intro.step.gallery', icon: 'star', tone: 'gallery' },
+const DISCOVERY_CARDS: readonly {
+  titleKey: CopyKey
+  descKey: CopyKey
+  icon: NotebookIconName
+  tone: string
+}[] = [
+  { titleKey: 'home.card.school', descKey: 'home.card.schoolDesc', icon: 'book', tone: 'school' },
+  { titleKey: 'home.card.garden', descKey: 'home.card.gardenDesc', icon: 'carrot', tone: 'garden' },
+  { titleKey: 'home.card.factory', descKey: 'home.card.factoryDesc', icon: 'crayon', tone: 'factory' },
+  { titleKey: 'home.card.eco', descKey: 'home.card.ecoDesc', icon: 'seed', tone: 'gallery' },
 ]
 
 export function Title({ hasProfile, onPlay, onNewGame }: Props) {
@@ -26,6 +30,10 @@ export function Title({ hasProfile, onPlay, onNewGame }: Props) {
         <NotebookIcon name="crayon" className="title-wax-mark" />
         <h1 id="title-heading"><span>{name}</span>{' '}<span>{world}</span></h1>
         <p>{COPY['title.subtitle']}</p>
+        <div className="title-hero-copy">
+          <strong className="title-hero-tagline">{COPY['home.tagline']}</strong>
+          <span className="title-hero-desc">{COPY['home.description']}</span>
+        </div>
         <div className="title-actions">
           <Button autoFocus className="menu-arrow-action" onClick={onPlay}>
             <NotebookIcon name="arrow" />
@@ -35,16 +43,18 @@ export function Title({ hasProfile, onPlay, onNewGame }: Props) {
             <Button variant="plain" onClick={onNewGame}>{COPY['title.newGame']}</Button>
           )}
         </div>
-        <section className="title-journey" aria-label={COPY['intro.journeyLabel']}>
-          <strong className="title-journey-head">{COPY['intro.journeyLabel']}</strong>
-          <ol className="title-journey-list">
-            {JOURNEY_STEPS.map(({ key, icon, tone }) => (
-              <li key={key} className="title-journey-pill" data-tone={tone}>
+        <section className="title-discovery-grid" aria-label={COPY['intro.journeyLabel']}>
+          {DISCOVERY_CARDS.map(({ titleKey, descKey, icon, tone }) => (
+            <article key={titleKey} className="title-discovery-card" data-tone={tone}>
+              <span className="title-discovery-icon" aria-hidden="true">
                 <NotebookIcon name={icon} />
-                <span>{COPY[key]}</span>
-              </li>
-            ))}
-          </ol>
+              </span>
+              <div>
+                <strong>{COPY[titleKey]}</strong>
+                <span>{COPY[descKey]}</span>
+              </div>
+            </article>
+          ))}
         </section>
         <div className="title-stamps" aria-hidden="true">
           <NotebookIcon name="seed" />

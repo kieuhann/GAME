@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { COPY } from '../../game/data/copy.vi'
 import { LESSONS } from '../../game/data/lessons'
-import { VEGGIES, type HallwayClassId, type VeggieId } from '../../game/data/schoolRooms'
+import { VEGGIES, type HallwayClassId, type SchoolInteriorRoomId, type VeggieId } from '../../game/data/schoolRooms'
 import { answer, currentLessonIndex, type AnswerFeedback } from '../../game/lessons'
 import { practiceHeader } from '../../game/practice'
 import { applyActiveEvent, useActiveSave, useSession } from '../../game/session'
@@ -15,29 +15,38 @@ import { PanelShell } from '../common/PanelShell'
 import { StarBurst } from '../common/StarBurst'
 import { ColorMatch } from './school/ColorMatch'
 import { ColorRhythmClass } from './school/ColorRhythmClass'
+import { EcoClassRoom } from './school/EcoClassRoom'
 import { LessonCard } from './school/LessonCard'
 import { MemoryGameRoom } from './school/MemoryGameRoom'
 import { PaintColorStudio } from './school/PaintColorClass'
+import { PracticeLabRoom } from './school/PracticeLabRoom'
 import { SchoolHallway } from './school/SchoolHallway'
 import { SilhouettePick } from './school/SilhouettePick'
 import { VeggieArt } from './school/VeggieArt'
 
-const AUDIO_ENGLISH_VEGGIES: readonly VeggieId[] = ['carrot', 'turmeric', 'beetroot', 'gac', 'cacao', 'spinach']
+const AUDIO_ENGLISH_VEGGIES: readonly VeggieId[] = ['carrot', 'tomato', 'cabbage', 'beetroot', 'turmeric', 'gac', 'cacao', 'spinach']
+type ExtendedClassId = HallwayClassId | 'eco' | 'lab'
 
-function classForStage(stage: number): HallwayClassId {
+function classForStage(stage: number): ExtendedClassId {
   if (stage === 0) return 'english'
   if (stage === 1) return 'paint'
   if (stage === 2) return 'puzzle'
   return 'paint'
 }
 
+function classForInteriorRoom(room: SchoolInteriorRoomId | null, stage: number): ExtendedClassId {
+  if (room === 'color') return 'paint'
+  if (room === 'veggie') return 'puzzle'
+  if (room === 'eco') return 'eco'
+  if (room === 'lab') return 'lab'
+  return classForStage(stage)
+}
+
 /**
- * Play Together–style School Campus:
- * Walk down the sunlit hallway and enter 4 icon-signed classrooms:
- * 1. Paint & Color (Pha Màu & Tô Tranh)
- * 2. Puzzle & Memory Flip (Ghép Hình & Lật Thẻ)
- * 3. Color Rhythm Dance (Nhảy Nhịp Điệu theo màu)
- * 4. English Audio (duy nhất 1 lớp Học Tiếng Anh nghe âm thanh chọn rau củ/màu)
+ * Play Together–style School Campus + Real Walkable 3D Interior bridge:
+ * Supports entering the walkable 3D School building (4 furnished 3D rooms with
+ * teachers, desks, boards, recycling bins & lab benches) as well as playing
+ * all classroom lessons right here.
  */
 export function SchoolPanel({ onClose, getReturnFocus }: {
   onClose: () => void
@@ -45,6 +54,8 @@ export function SchoolPanel({ onClose, getReturnFocus }: {
 }) {
   const save = useActiveSave()
   const mode = useSession((session) => session.mode)
+  const inSchoolInterior = useSession((session) => session.inSchoolInterior)
+  const activeInteriorRoom = useSession((session) => session.activeSchoolRoom)
   const header = practiceHeader({ mode })
   const settings = useGame((store) => store.state.settings)
   const reducedMotion = useReducedMotion(settings.reducedMotion)
@@ -52,12 +63,13 @@ export function SchoolPanel({ onClose, getReturnFocus }: {
 
   const [stage, setStage] = useState(initialIndex)
   const [finished, setFinished] = useState(initialIndex === -1)
-  const [activeClass, setActiveClass] = useState<HallwayClassId>(() => classForStage(initialIndex))
+  const [activeClass, setActiveClass] = useState<ExtendedClassId>(() => classForInteriorRoom(activeInteriorRoom, initialIndex))
   const [solved, setSolved] = useState(false)
   const [feedback, setFeedback] = useState<AnswerFeedback | null>(null)
   const [burst, setBurst] = useState(0)
   const [audioQuizIdx, setAudioQuizIdx] = useState(0)
   const [audioHit, setAudioHit] = useState<'idle' | 'ok' | 'no'>('idle')
+  const [selectedVeggieInfo, setSelectedVeggieInfo] = useState<VeggieId>('carrot')
   const status = useRef<HTMLDivElement>(null)
 
   const lesson = stage >= 0 ? LESSONS[stage] ?? null : null
@@ -73,7 +85,7 @@ export function SchoolPanel({ onClose, getReturnFocus }: {
   if (save.progress.lessonsDone.includes('color.match')) completedClasses.push('paint')
   if (save.progress.lessonsDone.includes('shape.carrot')) completedClasses.push('puzzle')
 
-  const recommendedClass = finished ? null : classForStage(stage)
+  const recommendedClass = finished ? null : (classForStage(stage) as HallwayClassId)
   const showingCoreStage = !finished && activeClass === classForStage(stage)
 
   useEffect(() => {
@@ -116,6 +128,7 @@ export function SchoolPanel({ onClose, getReturnFocus }: {
 
   const audioTargetId = AUDIO_ENGLISH_VEGGIES[audioQuizIdx % AUDIO_ENGLISH_VEGGIES.length]!
   const audioTarget = VEGGIES.find((v) => v.id === audioTargetId)!
+  const veggieDetail = VEGGIES.find((v) => v.id === selectedVeggieInfo) ?? VEGGIES[0]!
 
   function playEnglishTarget() {
     playSfx('click', settings)
@@ -133,6 +146,8 @@ export function SchoolPanel({ onClose, getReturnFocus }: {
     }
   }
 
+  const hallwayActive: HallwayClassId = activeClass === 'eco' || activeClass === 'lab' ? 'puzzle' : activeClass
+
   return (
     <PanelShell
       title={header || COPY['school.title']}
@@ -141,16 +156,47 @@ export function SchoolPanel({ onClose, getReturnFocus }: {
       getReturnFocus={getReturnFocus}
       onEscape={onClose}
     >
+      {/* Quick strip to walk directly inside the real 3D School building + Eco & Lab rooms */}
+      <div className="school-3d-bar">
+        {!inSchoolInterior && mode === 'quest' && (
+          <Button
+            variant="accent"
+            className="school-enter-3d-btn"
+            onClick={() => {
+              playSfx('door', settings)
+              useSession.getState().enterSchoolInterior()
+            }}
+          >
+            <NotebookIcon name="compass" /> {COPY['school.enter3d']}
+          </Button>
+        )}
+        <div className="school-extra-pills">
+          <button
+            type="button"
+            className={`mini-tab-pill${activeClass === 'eco' ? ' is-active' : ''}`}
+            onClick={() => { playSfx('click', settings); setActiveClass('eco') }}
+          >
+            {COPY['school.room3d.eco']}
+          </button>
+          <button
+            type="button"
+            className={`mini-tab-pill${activeClass === 'lab' ? ' is-active' : ''}`}
+            onClick={() => { playSfx('click', settings); setActiveClass('lab') }}
+          >
+            {COPY['school.room3d.lab']}
+          </button>
+        </div>
+      </div>
+
       {/* Play Together walkable corridor with 4 icon-only classroom doors */}
       <SchoolHallway
-        activeClass={activeClass}
+        activeClass={hallwayActive}
         completedClasses={completedClasses}
         recommendedClass={recommendedClass}
-        onSelectClass={setActiveClass}
+        onSelectClass={(id) => setActiveClass(id)}
       />
 
       <div className="school-body school-stage-body" data-feedback={feedback ?? 'idle'}>
-        {/* Core quest celebration once all 3 core doors are cleared (keeps free exploration below) */}
         {finished && (
           <div className="school-complete" role="status" aria-live="polite" tabIndex={-1} ref={status}>
             <NotebookIcon name="check" />
@@ -160,7 +206,6 @@ export function SchoolPanel({ onClose, getReturnFocus }: {
           </div>
         )}
 
-        {/* Active core lesson inside its matching Play Together classroom */}
         {showingCoreStage && (
           <>
             <div className="school-progress-row">
@@ -193,16 +238,44 @@ export function SchoolPanel({ onClose, getReturnFocus }: {
           </>
         )}
 
-        {/* Classroom 1: Paint & Color (Pha Màu & Tô Tranh) */}
         {activeClass === 'paint' && <PaintColorStudio />}
 
-        {/* Classroom 2: Puzzle & Memory Flip (Ghép Hình & Lật Thẻ) */}
-        {activeClass === 'puzzle' && <MemoryGameRoom />}
+        {activeClass === 'puzzle' && (
+          <>
+            <div className="veggie-explorer-box">
+              <p className="veggie-explorer-head">{COPY['school.veggie.explore']}</p>
+              <div className="veggie-explorer-row">
+                {AUDIO_ENGLISH_VEGGIES.map((id) => {
+                  const info = VEGGIES.find((v) => v.id === id)!
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      className={`paint-pigment-btn${selectedVeggieInfo === id ? ' is-active' : ''}`}
+                      aria-label={COPY[info.nameViKey]}
+                      onClick={() => {
+                        playSfx('pop', settings)
+                        setSelectedVeggieInfo(id)
+                      }}
+                    >
+                      <VeggieArt veggie={id} className="paint-pigment-art" />
+                    </button>
+                  )
+                })}
+              </div>
+              <div className="veggie-explorer-fact">
+                <strong>{COPY[veggieDetail.nameViKey]} · {COPY[veggieDetail.colorNameKey]}</strong>
+                <p>{COPY[veggieDetail.factKey]}</p>
+              </div>
+            </div>
+            <MemoryGameRoom />
+          </>
+        )}
 
-        {/* Classroom 3: Color Rhythm Dance (Nhảy Nhịp Điệu theo màu) */}
         {activeClass === 'rhythm' && <ColorRhythmClass />}
+        {activeClass === 'eco' && <EcoClassRoom />}
+        {activeClass === 'lab' && <PracticeLabRoom />}
 
-        {/* Classroom 4: The ONLY English Audio Class (nghe âm thanh chọn màu/rau củ) */}
         {activeClass === 'english' && (
           <div className="english-audio-box" aria-label={COPY['school.class.english']}>
             <div className="english-audio-bar">
