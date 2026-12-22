@@ -115,10 +115,26 @@ it('renders the portrait rotate-phone icon prompt and lets the user dismiss it',
   expect(container.querySelector('.rotate-phone-overlay')).toBeNull()
 })
 
-it('remaps pointer deltas cleanly when CSS auto-landscape rotation is active', () => {
+it('remaps pointer deltas cleanly and activates auto-landscape on portrait touch phones', () => {
   expect(mapRotatedDelta(10, -20, false)).toEqual({ dx: 10, dy: -20 })
   expect(mapRotatedDelta(10, -20, true)).toEqual({ dx: -20, dy: -10 })
   expect(syncAutoLandscape()).toBe(false)
+
+  vi.stubGlobal('navigator', { maxTouchPoints: 5, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0)' })
+  vi.stubGlobal('innerWidth', 390)
+  vi.stubGlobal('innerHeight', 844)
+  expect(syncAutoLandscape()).toBe(true)
+  expect(document.documentElement.dataset.autoLandscape).toBe('true')
+  expect(document.documentElement.dataset.touchMobile).toBe('true')
+  expect(document.documentElement.style.getPropertyValue('--vp-w')).toBe('390px')
+  expect(document.documentElement.style.getPropertyValue('--vp-h')).toBe('844px')
+
+  // Restores cleanly when rotated horizontally
+  vi.stubGlobal('innerWidth', 844)
+  vi.stubGlobal('innerHeight', 390)
+  expect(syncAutoLandscape()).toBe(false)
+  expect(document.documentElement.dataset.autoLandscape).toBeUndefined()
+  delete document.documentElement.dataset.touchMobile
 })
 
 it('shows zone arrival hint and idle hint after inactivity', async () => {

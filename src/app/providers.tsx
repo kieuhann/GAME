@@ -29,12 +29,16 @@ export function Providers({ children }: { children: ReactNode }) {
     window.addEventListener('keydown', unlock, { passive: true })
     window.addEventListener('resize', onResize, { passive: true })
     window.addEventListener('orientationchange', onResize, { passive: true })
+    window.visualViewport?.addEventListener('resize', onResize, { passive: true })
+    document.addEventListener('fullscreenchange', onResize)
     document.addEventListener('visibilitychange', onVisibility)
     return () => {
       window.removeEventListener('pointerdown', unlock)
       window.removeEventListener('keydown', unlock)
       window.removeEventListener('resize', onResize)
       window.removeEventListener('orientationchange', onResize)
+      window.visualViewport?.removeEventListener('resize', onResize)
+      document.removeEventListener('fullscreenchange', onResize)
       document.removeEventListener('visibilitychange', onVisibility)
     }
   }, [])
